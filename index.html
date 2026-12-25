@@ -2114,7 +2114,7 @@
         <p class="topic-header-desc"><strong>Prasyarat:</strong> ${formatRichText(topic.prasyarat)}</p>
       `;
 
-      // Tombol "Buka Virtual Lab" — hanya jika topik punya modul lab terkait
+      // Tombol "Buka " — hanya jika topik punya modul lab terkait
       const labMapping = {
         "tkj-keamanan-xii":      0,
         "tkj-perangkat-xi":      1,
@@ -2130,7 +2130,7 @@
         const linkWrap = document.createElement("div");
         linkWrap.style.marginTop = "14px";
         linkWrap.innerHTML = `
-          <a href="virtual-lab-mandiri.html?module=${labIdx}"
+          <a href="vhttps://viany-creator.github.io/virtual-lab-mandiri/?module=${labIdx}"
              target="_blank"
              style="display:inline-flex;align-items:center;gap:8px;
                     padding:10px 18px;background:#0f766e;color:#fff;
