@@ -1,0 +1,3505 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Learning SMK TKJ — edu77</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); }
+    a:hover { color: #1d4ed8; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* ===== Sidebar Drawer ===== */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 310px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+
+    .sidebar-overlay.open { display: block; }
+
+    .brand-box {
+      padding: 16px 16px 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .admin-toggle-btn {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .admin-toggle-btn.unlocked { display: flex; }
+    .admin-toggle-btn:hover { background: #1e293b; }
+
+    .admin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #475569;
+      box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .admin-toggle-btn.active .admin-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+    }
+
+    .admin-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .admin-banner.show { display: flex; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+    .modal-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+    .modal-input, .modal-textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Editor Form ===== */
+    .modal-card.editor-card {
+      max-width: 920px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .modal-head h3 { margin-bottom: 2px; }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .editor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 4px 4px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .form-section {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .form-section:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .form-section h4 {
+      font-size: 13px;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .form-textarea {
+      min-height: 70px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .editor-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+
+    .editor-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--danger);
+      cursor: pointer;
+    }
+
+    .btn-mini:hover { background: var(--danger-soft); }
+
+    .btn-mini-add {
+      color: var(--primary);
+      border-color: #99f6e4;
+      background: var(--primary-soft);
+      margin-top: 2px;
+    }
+
+    .btn-mini-add:hover { background: #ccfbf1; }
+
+    .editor-actions {
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .actions-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    #editorError {
+      font-size: 12px;
+      color: var(--danger);
+      margin: -6px 0 10px 0;
+      display: none;
+    }
+
+    .editor-card .preview-pane { max-height: 34vh; }
+
+    /* ===== Sidebar Search / Filter ===== */
+    .sidebar-search {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .search-wrap { position: relative; margin-bottom: 10px; }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .kelas-filter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .kelas-pill {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .kelas-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .kelas-pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .topic-list {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topic-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .topic-item:hover { background: var(--surface-alt); }
+    .topic-item.active { background: #e6f4f1; border-color: #b7dfd7; }
+
+    .topic-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .topic-item.active .topic-num { background: var(--primary); color: #ffffff; }
+
+    .topic-body { min-width: 0; flex: 1; }
+
+    .topic-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .topic-item.active .topic-name { color: #0f5f58; }
+
+    .topic-jp { font-size: 12px; color: var(--text-muted); }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+
+    /* ===== Topbar ===== */
+    .main-area {
+      width: 100%;
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .mobile-menu-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .topbar-breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-breadcrumb strong { color: var(--text); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-outline:hover { background: var(--danger-soft); }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px;
+      flex: 1;
+    }
+
+    .topic-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .pill-primary {
+      background: var(--primary-soft);
+      border-color: #99f6e4;
+      color: var(--primary-hover);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .topic-header-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .topic-header-desc { font-size: 15px; color: var(--text-muted); }
+
+    .kelas-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .kelas-badge-xi { background: #e0f2fe; color: #0369a1; }
+    .kelas-badge-xii { background: #fef3c7; color: #b45309; }
+
+    /* ===== Tab Bar ===== */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-block { margin-bottom: 24px; }
+    .section-block:last-child { margin-bottom: 0; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .info-box h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .info-box p, .info-box li { font-size: 14px; color: var(--text); }
+
+    .clean-list { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: #1e3a8a;
+      margin-top: 12px;
+    }
+
+    .callout-warning { border-left-color: var(--warning); background: var(--warning-soft); color: #78350f; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+    thead { background: var(--surface-alt); }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: var(--surface);
+    }
+
+    .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title { font-size: 16px; font-weight: 700; }
+    .step-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+
+    .code-container {
+      background: var(--code-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover { background: #475569; }
+    .copy-btn.copied { background: var(--success); color: #ffffff; }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--code-text);
+      margin: 0;
+    }
+
+    .step-verify {
+      font-size: 13px;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .quiz-summary, .rubrik-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .score-display { font-size: 15px; font-weight: 700; }
+
+    .score-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: var(--surface);
+    }
+
+    .quiz-q { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      background: var(--surface);
+      transition: all 0.15s;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: #f0fdfa; }
+    .quiz-opt.selected-correct { border-color: var(--success); background: var(--success-soft); color: #14532d; font-weight: 600; }
+    .quiz-opt.selected-wrong { border-color: var(--danger); background: var(--danger-soft); color: #7f1d1d; }
+    .quiz-opt.reveal-correct { border-color: var(--success); border-style: dashed; background: #f0fdf4; }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.ok { background: var(--success-soft); color: #14532d; }
+    .quiz-feedback.err { background: var(--danger-soft); color: #7f1d1d; }
+
+    .status-toggle { display: inline-flex; gap: 6px; }
+
+    .status-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .status-btn.active-k { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .status-btn.active-bk { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+    .app-footer {
+      text-align: center;
+      padding: 18px 28px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .preview-pane {
+      display: none;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .preview-pane.show { display: block; }
+
+    .preview-pane-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-block {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .preview-block:last-child { border-bottom: none; }
+
+    .preview-block-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .form-grid-2 { grid-template-columns: 1fr; }
+      .content-wrapper { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+      .panel, .topic-header-card { padding: 18px; }
+    }
+
+    .print-only-header { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      a { color: #000 !important; text-decoration: underline !important; }
+
+      .sidebar, .sidebar-overlay, .topbar, .tab-bar, .app-footer,
+      .edu77-branding, .copy-btn, .btn, .toast, .no-print {
+        display: none !important;
+      }
+
+      .app-shell, .main-area { display: block !important; }
+
+      .content-wrapper {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+
+      .topic-header-card, .panel, .step-card, .quiz-card, .info-box {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .code-container {
+        background: #f8fafc !important;
+        border: 1px solid #94a3b8 !important;
+        color: #0f172a !important;
+      }
+
+      .code-header { background: #e2e8f0 !important; color: #0f172a !important; }
+
+      pre {
+        color: #0f172a !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+
+      .print-status { display: inline !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box edu77-branding">
+        <button type="button" class="admin-toggle-btn" id="adminToggleBtn">
+          <span>Mode Admin (Editor)</span>
+          <span class="admin-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="sidebar-search no-print">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="topicSearch"
+            class="search-input"
+            placeholder="Cari elemen, materi, atau istilah..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="kelas-filter" id="kelasFilter" role="group" aria-label="Filter Kelas">
+          <button type="button" class="kelas-pill active" data-kelas="ALL">Semua</button>
+          <button type="button" class="kelas-pill" data-kelas="XI">Kelas XI</button>
+          <button type="button" class="kelas-pill" data-kelas="XII">Kelas XII</button>
+        </div>
+      </div>
+
+      <div class="topic-list" id="topicList"></div>
+
+      <div class="sidebar-footer edu77-branding">
+        <strong id="adminSecretTrigger" style="cursor: pointer;">edu77</strong> — Media Ajar Mandiri Offline.<br />
+        Progres tersimpan lokal di browser.
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">☰ Topik</button>
+          <div class="topbar-breadcrumb" id="topbarBreadcrumb">
+            <strong>SMK TKJ</strong> / Memuat topik...
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" id="printBtn">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrapper">
+        <div class="print-only-header" id="printHeader">
+          <div style="font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+            Lembar Modul &amp; Asesmen Praktikum — SMK Teknik Komputer dan Jaringan
+          </div>
+          <div id="printTopicTitle" style="font-size: 16pt; font-weight: 800; margin-top: 2px;"></div>
+        </div>
+
+        <section class="topic-header-card" id="topicHeaderCard"></section>
+
+        <div class="admin-banner no-print" id="adminBanner">
+          <div>
+            <strong>Mode Admin Aktif</strong> — Perubahan konten tersimpan otomatis di browser ini.
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="openEditorBtn">✎ Edit Topik Aktif</button>
+            <button type="button" class="btn" style="background:#0f766e;color:#fff;" id="addTopicBtn">＋ Topik Baru</button>
+            <button type="button" class="btn" style="background:#2563eb;color:#fff;" id="downloadHtmlBtn">⬇ Unduh HTML Lengkap</button>
+            <button type="button" class="btn" style="background:#334155;color:#fff;" id="exportJsonBtn">⬇ Backup JSON</button>
+            <button type="button" class="btn" style="background:#334155;color:#fff;" id="importJsonBtn">⬆ Import JSON</button>
+            <button type="button" class="btn" style="background:#334155;color:#fff;" id="copyHtmlBannerBtn">📋 Copy HTML Topik</button>
+            <button type="button" class="btn btn-danger-outline" id="resetTopicsBtn">↺ Reset Default</button>
+            <button type="button" class="btn" style="background:#334155;color:#fff;" id="exitAdminBtn">Keluar Admin</button>
+          </div>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+        </div>
+
+        <nav class="tab-bar no-print" id="tabBar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="elemen">Elemen / CP-TP-ATP</button>
+          <button type="button" class="tab-btn" data-tab="materi">Materi</button>
+          <button type="button" class="tab-btn" data-tab="jobsheet">Jobsheet</button>
+          <button type="button" class="tab-btn" data-tab="kuis">Kuis Formatif</button>
+          <button type="button" class="tab-btn" data-tab="rubrik">Rubrik Penilaian</button>
+        </nav>
+
+        <section class="panel" id="tabContent"></section>
+      </main>
+
+      <footer class="app-footer edu77-branding">
+        &copy; 2026 <strong>edu77</strong> — E-Learning SMK TKJ Offline-Ready.
+        Dikembangkan untuk pembelajaran jaringan lokal &amp; praktikum laboratorium.
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Perintah berhasil disalin!</div>
+
+  <div class="modal-backdrop no-print" id="pinModal">
+    <div class="modal-card" style="max-width: 380px;">
+      <h3>Akses Mode Admin</h3>
+      <p>Masukkan PIN administrator untuk membuka fitur editor konten.</p>
+      <input type="password" id="pinInput" class="modal-input" placeholder="Masukkan PIN..." autocomplete="off" />
+      <div id="pinError" style="font-size:12px;color:var(--danger);margin:-6px 0 10px 0;display:none;">
+        PIN salah. Silakan coba lagi.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" style="border-color:var(--border);" id="cancelPinBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="submitPinBtn">Masuk Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop no-print" id="editorModal">
+    <div class="modal-card editor-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="editorModalTitle">Edit Konten Topik</h3>
+          <p>Isi kolom teks di bawah. Kolom teks mendukung tautan dengan format <code>[teks](https://contoh.com)</code> atau gunakan tombol 🔗. Perubahan draft tersimpan otomatis sementara.</p>
+        </div>
+        <button type="button" class="btn-mini" id="closeEditorTopBtn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="editor-toolbar">
+        <button type="button" class="btn" style="border-color:var(--border);" id="insertLinkBtn">🔗 Sisipkan Link ke Kolom Aktif</button>
+        <span style="font-size:12px;color:var(--text-muted);">Klik kolom teks dulu, lalu klik tombol link.</span>
+      </div>
+
+      <div class="editor-body" id="editorForm">
+        <div class="form-section">
+          <h4>Identitas Topik</h4>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="f-id">ID Unik</label>
+              <input id="f-id" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="f-kode">Kode</label>
+              <input id="f-kode" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="f-kelas">Kelas</label>
+              <select id="f-kelas" class="form-select">
+                <option value="XI">Kelas XI</option>
+                <option value="XII">Kelas XII</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-kategori">Kategori</label>
+              <input id="f-kategori" class="form-input" />
+            </div>
+            <div class="form-field" style="grid-column:1/-1;">
+              <label for="f-judul">Judul Topik</label>
+              <input id="f-judul" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="f-alokasiJP">Alokasi JP</label>
+              <input id="f-alokasiJP" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="f-fase">Fase</label>
+              <input id="f-fase" class="form-input" />
+            </div>
+            <div class="form-field" style="grid-column:1/-1;">
+              <label for="f-prasyarat">Prasyarat</label>
+              <input id="f-prasyarat" class="form-input" />
+            </div>
+            <div class="form-field" style="grid-column:1/-1;">
+              <label for="f-ringkasan">Ringkasan</label>
+              <textarea id="f-ringkasan" class="form-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>Elemen / CP-TP-ATP</h4>
+          <div class="form-field">
+            <label for="f-elemen-nama">Nama Elemen</label>
+            <input id="f-elemen-nama" class="form-input" />
+          </div>
+          <div class="form-field">
+            <label for="f-cp">Capaian Pembelajaran (CP)</label>
+            <textarea id="f-cp" class="form-textarea"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="f-tp">Tujuan Pembelajaran (TP) — satu poin per baris</label>
+            <textarea id="f-tp" class="form-textarea" style="min-height:100px;"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="f-atp">Alur Tujuan Pembelajaran (ATP) — satu poin per baris</label>
+            <textarea id="f-atp" class="form-textarea" style="min-height:100px;"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>Materi</h4>
+          <div id="f-konsep-list"></div>
+          <button type="button" class="btn-mini btn-mini-add" id="addKonsepBtn">＋ Tambah Poin Materi</button>
+
+          <div class="form-field" style="margin-top:12px;">
+            <label for="f-catatan">Catatan Teknis Penting</label>
+            <textarea id="f-catatan" class="form-textarea"></textarea>
+          </div>
+
+          <h5 style="font-size:13px;margin:12px 0 8px;color:var(--text);">Tabel Referensi (opsional)</h5>
+          <div class="form-field">
+            <label for="f-tabel-judul">Judul Tabel</label>
+            <input id="f-tabel-judul" class="form-input" />
+          </div>
+          <div class="form-field">
+            <label for="f-tabel-kolom">Kolom (pisahkan dengan koma)</label>
+            <input id="f-tabel-kolom" class="form-input" placeholder="Contoh: Prefix, Subnet Mask, Total IP, Host Valid" />
+          </div>
+          <div class="form-field">
+            <label for="f-tabel-baris">Baris Tabel (satu baris per baris, pisahkan sel dengan |)</label>
+            <textarea id="f-tabel-baris" class="form-textarea" style="min-height:100px;" placeholder="/24 | 255.255.255.0 | 256 | 254"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>Jobsheet</h4>
+          <div id="f-jobsheet-list"></div>
+          <button type="button" class="btn-mini btn-mini-add" id="addJobsheetBtn">＋ Tambah Langkah Praktikum</button>
+        </div>
+
+        <div class="form-section">
+          <h4>Kuis Formatif</h4>
+          <div id="f-kuis-list"></div>
+          <button type="button" class="btn-mini btn-mini-add" id="addKuisBtn">＋ Tambah Soal Kuis</button>
+        </div>
+
+        <div class="form-section">
+          <h4>Rubrik Penilaian</h4>
+          <div id="f-rubrik-list"></div>
+          <button type="button" class="btn-mini btn-mini-add" id="addRubrikBtn">＋ Tambah Kriteria Rubrik</button>
+        </div>
+      </div>
+
+      <div id="editorError"></div>
+
+      <div class="preview-pane" id="editorPreviewPane">
+        <div class="preview-pane-title">
+          <span>👁 Pratinjau Sebelum Disimpan</span>
+          <button type="button" class="btn" style="border-color:var(--border);padding:4px 10px;font-size:12px;" id="closePreviewBtn">Tutup</button>
+        </div>
+        <div id="editorPreviewContent"></div>
+      </div>
+
+      <div class="modal-actions editor-actions">
+        <button type="button" class="btn btn-danger-outline" id="deleteTopicBtn">🗑 Hapus Topik</button>
+        <div class="actions-right">
+          <button type="button" class="btn" style="border-color:var(--border);" id="cancelEditorBtn">Batal</button>
+          <button type="button" class="btn" style="border-color:var(--border);" id="previewEditorBtn">👁 Pratinjau</button>
+          <button type="button" class="btn" style="border-color:var(--border);" id="copyEditorHtmlBtn">📋 Copy HTML</button>
+          <button type="button" class="btn btn-primary" id="saveEditorBtn">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATA TOPIK E-LEARNING SMK TKJ (KURIKULUM MERDEKA FASE F: KELAS XI & XII)
+     * =========================================================================
+     */
+    const DEFAULT_TOPICS_DATA = [
+      {
+        id: "tkj-perencanaan-xi",
+        kode: "TKJ-01-XI",
+        kelas: "XI",
+        kategori: "Perencanaan Jaringan",
+        judul: "Pengalamatan IPv4 Dasar & Subnetting FLSM/CIDR",
+        ringkasan: "Dasar pengalamatan IPv4, konversi biner-desimal, kelas alamat, CIDR, serta perhitungan subnet tetap (FLSM) untuk kebutuhan LAN laboratorium.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "Bilangan biner dasar dan pengenalan perangkat LAN.",
+        elemen: {
+          nama: "Perencanaan dan Pengalamatan Jaringan",
+          cp: "Peserta didik mampu menghitung kebutuhan host dan menyusun skema pengalamatan IPv4 dasar menggunakan notasi CIDR/FLSM.",
+          tp: [
+            "Mengonversi alamat IPv4 dan subnet mask antara biner dan desimal.",
+            "Menghitung Network ID, Broadcast ID, dan rentang host valid dengan FLSM.",
+            "Menerapkan IP statis dan gateway dasar pada perangkat klien."
+          ],
+          atp: [
+            "Sesi 1: Pengenalan IPv4, kelas IP, privat vs publik.",
+            "Sesi 2: Latihan perhitungan CIDR/FLSM untuk 2–4 ruang lab.",
+            "Sesi 3: Konfigurasi IP host dan uji ping satu subnet."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Struktur IPv4 & Prefix", isi: "IPv4 terdiri dari 32 bit yang dibagi menjadi porsi jaringan (network) dan porsi host sesuai prefix CIDR (misal /24)." },
+            { judul: "2. FLSM (Fixed Length Subnet Mask)", isi: "FLSM membagi satu jaringan besar menjadi beberapa subnet berukuran sama." },
+            { judul: "3. Alamat Privat RFC 1918", isi: "Gunakan rentang 10.0.0.0/8, 172.16.0.0/12, atau 192.168.0.0/16 untuk jaringan internal sekolah." }
+          ],
+          catatanTeknis: "Pastikan dua perangkat dalam satu LAN tidak menggunakan alamat IP yang sama agar tidak terjadi IP conflict.",
+          tabelReferensi: {
+            judul: "Referensi Cepat Prefix IPv4 Dasar",
+            kolom: ["Prefix", "Subnet Mask", "Total IP", "Host Valid"],
+            baris: [
+              ["/24", "255.255.255.0", "256", "254"],
+              ["/25", "255.255.255.128", "128", "126"],
+              ["/26", "255.255.255.192", "64", "62"],
+              ["/27", "255.255.255.224", "32", "30"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Hitung pembagian 192.168.10.0/24 menjadi 4 subnet sama besar (/26)", perintah: "ipcalc 192.168.10.0/26", indikator: "4 blok /26 teridentifikasi lengkap dengan host valid" },
+          { langkah: "Periksa alamat IP aktif pada komputer Linux", perintah: "ip -br addr", indikator: "Interface LAN menampilkan IP dan prefix sesuai rencana" },
+          { langkah: "Uji koneksi ke gateway lokal", perintah: "ping -c 4 192.168.10.1", indikator: "0% packet loss" }
+        ],
+        kuis: [
+          { tanya: "Jumlah host valid pada jaringan dengan prefix /26 adalah...", opsi: ["30", "62", "64", "126"], jawaban: 1, pembahasan: "Total alamat /26 adalah 64, dikurangi network dan broadcast menjadi 62 host valid." },
+          { tanya: "Manakah yang termasuk alamat IP privat RFC 1918?", opsi: ["8.8.8.8", "172.20.10.5", "200.10.5.1", "114.122.1.1"], jawaban: 1, pembahasan: "172.20.10.5 berada di dalam blok privat 172.16.0.0/12." }
+        ],
+        rubrik: [
+          { kriteria: "Perhitungan FLSM akurat tanpa overlap", bobot: "35%" },
+          { kriteria: "Tabel IP plan dasar lengkap", bobot: "30%" },
+          { kriteria: "Konfigurasi IP & uji ping berhasil", bobot: "35%" }
+        ]
+      },
+      {
+        id: "tkj-perencanaan-xii",
+        kode: "TKJ-01-XII",
+        kelas: "XII",
+        kategori: "Perencanaan Jaringan",
+        judul: "Perancangan IP Plan VLSM, IPv6 & Segmentasi Enterprise",
+        ringkasan: "Perancangan pengalamatan efisien menggunakan VLSM, pengenalan dual-stack IPv6, serta pemetaan VLAN dan dokumentasi topologi logis skala sekolah/enterprise.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XII",
+        prasyarat: "Subnetting FLSM/CIDR (Kelas XI) dan konsep dasar routing.",
+        elemen: {
+          nama: "Perencanaan dan Pengalamatan Jaringan",
+          cp: "Peserta didik mampu merancang skema pengalamatan efisien berbasis VLSM/IPv6 dan segmentasi VLAN untuk topologi multi-gedung.",
+          tp: [
+            "Mengalokasikan subnet IPv4 secara efisien menggunakan VLSM dari kebutuhan terbesar ke terkecil.",
+            "Menyusun rencana pengalamatan IPv6 dasar (prefix /64) untuk segmen LAN.",
+            "Memetakan VLAN ID, gateway, dan tabel ARP/routing dalam dokumen IP plan."
+          ],
+          atp: [
+            "Sesi 1: Analisis kebutuhan host multi-departemen dan VLSM.",
+            "Sesi 2: Pemetaan VLAN ID, subnet IPv6 /64, dan DHCP pool.",
+            "Sesi 3: Review desain dan verifikasi keterjangkauan antar-segmen."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. VLSM (Variable Length Subnet Mask)", isi: "Alokasikan blok IP dari segmen dengan kebutuhan host terbesar terlebih dahulu agar tidak terjadi pemborosan dan tumpang tindih." },
+            { judul: "2. Pengenalan IPv6 /64", isi: "IPv6 memiliki 128 bit; satu subnet LAN standar umumnya menggunakan prefix /64 untuk mendukung SLAAC." },
+            { judul: "3. Dokumentasi IP Plan Enterprise", isi: "Sertakan VLAN ID, gateway standar (.1/.254), rentang statis server, dan DHCP pool klien." }
+          ],
+          catatanTeknis: "Gunakan prefix /30 atau /31 khusus untuk tautan point-to-point antar router agar hemat alamat.",
+          tabelReferensi: {
+            judul: "Contoh Alokasi VLSM Multi-Segmen",
+            kolom: ["Segmen", "Kebutuhan Host", "Prefix", "Host Valid"],
+            baris: [
+              ["Lab TKJ", "60 host", "/26", "62"],
+              ["Ruang Guru", "25 host", "/27", "30"],
+              ["Server Lokal", "10 host", "/28", "14"],
+              ["Link Router", "2 host", "/30", "2"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Hitung subnet VLSM untuk 60, 25, 10, dan 2 host", perintah: "ipcalc 192.168.50.0/24", indikator: "Blok /26, /27, /28, /30 tidak tumpang tindih" },
+          { langkah: "Periksa tabel routing dan alamat IPv4/IPv6", perintah: "ip -br addr && ip route show", indikator: "Gateway dan rute default tampil benar" },
+          { langkah: "Uji ping dan verifikasi tetangga ARP", perintah: "ping -c 3 192.168.50.1 && ip neigh", indikator: "0% packet loss dan MAC gateway REACHABLE" }
+        ],
+        kuis: [
+          { tanya: "Prefix IPv4 yang paling hemat untuk koneksi point-to-point antar dua router adalah...", opsi: ["/24", "/28", "/30", "/32"], jawaban: 2, pembahasan: "Prefix /30 memiliki 2 alamat host valid untuk dua ujung router." },
+          { tanya: "Urutan yang benar saat menghitung alokasi VLSM adalah...", opsi: ["Acak", "Dari kebutuhan host terkecil", "Dari kebutuhan host terbesar", "Berdasarkan nama ruang"], jawaban: 2, pembahasan: "Memulai dari kebutuhan terbesar memastikan batas blok alamat tetap rapi dan bebas overlap." }
+        ],
+        rubrik: [
+          { kriteria: "Perhitungan VLSM akurat tanpa overlap", bobot: "35%" },
+          { kriteria: "Pemetaan VLAN & dokumentasi IPv6 rapi", bobot: "30%" },
+          { kriteria: "Verifikasi routing & ARP lengkap", bobot: "35%" }
+        ]
+      },
+      {
+        id: "tkj-kabel-nirkabel-xi",
+        kode: "TKJ-02-XI",
+        kelas: "XI",
+        kategori: "Infrastruktur Jaringan",
+        judul: "Pengkabelan UTP (T568B) & Instalasi Wi-Fi Dasar",
+        ringkasan: "Terminasi kabel UTP Cat5e/Cat6 standar T568B, pengujian kabel LAN, serta konfigurasi awal Access Point dan SSID kelas.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "Pengenalan alat kerja jaringan (crimping tool, LAN tester).",
+        elemen: {
+          nama: "Teknologi Jaringan Kabel dan Nirkabel",
+          cp: "Peserta didik mampu membuat kabel jaringan tembaga sesuai standar T568B serta mengonfigurasi Access Point dasar.",
+          tp: [
+            "Melakukan terminasi RJ-45 standar T568B dan mengujinya dengan LAN tester.",
+            "Membedakan kabel straight-through dan crossover beserta penggunaannya.",
+            "Mengonfigurasi SSID dan keamanan WPA2-PSK pada Access Point."
+          ],
+          atp: [
+            "Sesi 1: Pengenalan media tembaga UTP/STP dan standar warna T568B.",
+            "Sesi 2: Praktik crimping dan pengujian kontinuitas kabel.",
+            "Sesi 3: Instalasi AP sederhana dan uji koneksi klien."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Standar Pengkabelan T568B", isi: "Urutan pin T568B: Putih-Oranye, Oranye, Putih-Hijau, Biru, Putih-Biru, Hijau, Putih-Cokelat, Cokelat." },
+            { judul: "2. Batas Jarak Ethernet Tembaga", isi: "Ethernet standar pada kabel twisted pair mendukung jarak maksimal 100 meter per segmen tanpa repeater/switch." },
+            { judul: "3. Wi-Fi Dasar & WPA2-PSK", isi: "Gunakan enkripsi WPA2-AES dengan kata sandi kuat untuk menghindari akses ilegal pada hotspot ruang belajar." }
+          ],
+          catatanTeknis: "Pastikan jaket luar kabel UTP ikut terjepit di dalam konektor RJ-45 agar terminasi kuat dan tidak mudah putus.",
+          tabelReferensi: {
+            judul: "Perbandingan Kabel UTP Populer",
+            kolom: ["Kategori", "Bandwidth Maks", "Jarak Maks", "Kegunaan"],
+            baris: [
+              ["Cat5e", "1 Gbps", "100 m", "LAN kantor/sekolah standar"],
+              ["Cat6", "1–10 Gbps (pendek)", "100 m (1G)", "Drop kabel meja modern"],
+              ["Cat6A", "10 Gbps", "100 m", "Ruang server / densitas tinggi"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Cek status link fisik kartu jaringan kabel", perintah: "ip -br link", indikator: "Interface Ethernet berstatus UP (LOWER_UP)" },
+          { langkah: "Pindai SSID Wi-Fi yang tersedia di sekitar lab", perintah: "nmcli dev wifi list", indikator: "SSID target tampil dengan keamanan WPA2/WPA3" },
+          { langkah: "Uji ping stabil ke gateway Wi-Fi/LAN", perintah: "ping -c 10 192.168.10.1", indikator: "0% packet loss dan waktu respons stabil" }
+        ],
+        kuis: [
+          { tanya: "Jarak maksimal standar untuk segmen kabel Ethernet UTP Cat5e/Cat6 adalah...", opsi: ["50 m", "100 m", "500 m", "1000 m"], jawaban: 1, pembahasan: "Standar IEEE 802.3 menetapkan batas jarak 100 meter untuk kabel tembaga twisted pair." },
+          { tanya: "Warna kabel pada pin 1 dan 2 standar T568B adalah...", opsi: ["Putih-Hijau, Hijau", "Putih-Oranye, Oranye", "Putih-Biru, Biru", "Putih-Cokelat, Cokelat"], jawaban: 1, pembahasan: "Pin 1 dan 2 pada T568B adalah Putih-Oranye dan Oranye." }
+        ],
+        rubrik: [
+          { kriteria: "Crimping RJ-45 T568B rapi dan lulus LAN tester", bobot: "40%" },
+          { kriteria: "Konfigurasi SSID & WPA2-PSK benar", bobot: "30%" },
+          { kriteria: "Dokumentasi uji konektivitas lengkap", bobot: "30%" }
+        ]
+      },
+      {
+        id: "tkj-kabel-nirkabel-xii",
+        kode: "TKJ-02-XII",
+        kelas: "XII",
+        kategori: "Infrastruktur Jaringan",
+        judul: "Fiber Optik & Optimasi Wi-Fi Multi-AP (Site Survey)",
+        ringkasan: "Perancangan backbone serat optik, pengukuran redaman dasar, serta optimasi kanal non-overlapping 2.4/5 GHz dan keamanan WPA3/802.1X pada lingkungan padat.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XII",
+        prasyarat: "Pengkabelan UTP & Wi-Fi dasar (Kelas XI).",
+        elemen: {
+          nama: "Teknologi Jaringan Kabel dan Nirkabel",
+          cp: "Peserta didik mampu mengevaluasi media fiber optik dan mengoptimalkan jaringan nirkabel multi-AP bebas interferensi.",
+          tp: [
+            "Membedakan karakteristik fiber Single-Mode dan Multi-Mode untuk backbone antar-gedung.",
+            "Menentukan kanal non-overlapping 2.4 GHz (1, 6, 11) dan 5 GHz untuk meminimalkan interferensi.",
+            "Melakukan uji kualitas sinyal (RSSI/SNR) dan menyusun rekomendasi penempatan AP."
+          ],
+          atp: [
+            "Sesi 1: Fiber optik (SMF vs MMF, konektor LC/SC, attenuation).",
+            "Sesi 2: Perencanaan kanal Wi-Fi multi-AP dan lebar kanal 20/40/80 MHz.",
+            "Sesi 3: Site survey sederhana dan analisis interferensi."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Fiber Optik Single-Mode vs Multi-Mode", isi: "Single-Mode (SMF) cocok untuk jarak jauh antar-gedung karena dispersi rendah; Multi-Mode (MMF) hemat untuk backbone pendek di dalam gedung." },
+            { judul: "2. Kanal Non-Overlapping 2.4 GHz", isi: "Di area padat gunakan hanya kanal 1, 6, dan 11 dengan lebar 20 MHz untuk menekan co-channel interference." },
+            { judul: "3. Pita 5 GHz & Densitas Tinggi", isi: "Gunakan 5 GHz untuk ruang kelas atau lab padat karena memiliki lebih banyak kanal bersih dan throughput tinggi." },
+            { judul: "4. Fusion Splicing & Pengukuran OPM/OTDR", isi: "Penyambungan serat optik membutuhkan cleaving presisi (< 0.5°), protection sleeve, dan target estimasi loss ≤ 0.05 dB. OPM mengukur daya terima (dBm), sedangkan OTDR memetakan jarak sambungan, konektor, atau titik putus." }
+          ],
+          catatanTeknis: "Hindari lebar kanal 40 MHz pada pita 2,4 GHz di lingkungan sekolah yang memiliki banyak Access Point. Pada praktikum fiber optik, wajib buang potongan kaca ke disposal bin dan jangan menatap langsung ujung laser aktif.",
+          tabelReferensi: {
+            judul: "Perbandingan Media Backbone, FTTH & Pita Wi-Fi",
+            kolom: ["Media / Pita", "Keunggulan", "Batasan / Standar", "Kasus Pakai"],
+            baris: [
+              ["Fiber SMF", "Jarak km & kebal EMI", "Splice ≤ 0.05 dB, Konektor ≤ 0.30 dB", "Antar-gedung / FTTH"],
+              ["Wi-Fi 2.4 GHz", "Jangkauan lebih jauh", "Kanal padat (1/6/11)", "Area luar / IoT"],
+              ["Wi-Fi 5 GHz", "Cepat & sedikit gangguan", "Tembus dinding lebih lemah", "Lab & kelas padat"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Analisis kanal dan kekuatan sinyal AP di sekitar", perintah: "nmcli -f SSID,BSSID,CHAN,SIGNAL,SECURITY dev wifi list", indikator: "Terlihat pemetaan kanal dan overlap AP sekitar" },
+          { langkah: "Cek detail tautan nirkabel aktif", perintah: "iw dev && iwconfig 2>/dev/null || true", indikator: "Bit rate dan frekuensi aktif terbaca" },
+          { langkah: "Uji stabilitas latensi dan jitter saat bergerak", perintah: "ping -i 0.2 -c 25 192.168.50.1", indikator: "Jitter rendah tanpa lonjakan packet loss" }
+        ],
+        kuis: [
+          { tanya: "Kombinasi kanal non-overlapping standar pada Wi-Fi 2,4 GHz (20 MHz) adalah...", opsi: ["1, 2, 3", "1, 6, 11", "3, 7, 12", "5, 9, 13"], jawaban: 1, pembahasan: "Kanal 1, 6, dan 11 tidak saling tumpang tindih secara spektrum." },
+          { tanya: "Media yang paling tepat untuk backbone antar-gedung dengan gangguan EMI tinggi adalah...", opsi: ["Cat5e UTP", "Fiber optik", "Koaksial", "Bluetooth"], jawaban: 1, pembahasan: "Fiber optik menghantarkan cahaya sehingga kebal interferensi elektromagnetik." }
+        ],
+        rubrik: [
+          { kriteria: "Pemilihan jenis fiber & konektor tepat", bobot: "25%" },
+          { kriteria: "Perencanaan kanal multi-AP bebas konflik", bobot: "30%" },
+          { kriteria: "Laporan site survey & analisis sinyal akurat", bobot: "45%" }
+        ]
+      },
+      {
+        id: "tkj-perangkat-xi",
+        kode: "TKJ-04-XI",
+        kelas: "XI",
+        kategori: "Administrasi Infrastruktur Jaringan",
+        judul: "Konfigurasi Dasar Router & Switch (DHCP, NAT & Gateway)",
+        ringkasan: "Pemasangan fisik perangkat, konfigurasi IP interface LAN/WAN, DHCP Server, NAT masquerade, dan backup dasar pada router/switch lab.",
+        alokasiJP: "16 JP (4 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "Pengalamatan IPv4 dasar dan kabel LAN.",
+        elemen: {
+          nama: "Pemasangan dan Konfigurasi Perangkat Jaringan",
+          cp: "Peserta didik mampu memasang dan mengonfigurasi layanan dasar router (IP, DHCP, NAT) serta melakukan backup konfigurasi.",
+          tp: [
+            "Mengatur identitas perangkat, kredensial admin, dan IP interface LAN/WAN.",
+            "Mengonfigurasi DHCP Server untuk distribusi IP otomatis kepada klien lab.",
+            "Menerapkan NAT masquerade agar klien LAN dapat mengakses jaringan luar."
+          ],
+          atp: [
+            "Sesi 1: Mounting perangkat, pelabelan kabel, dan akses manajemen.",
+            "Sesi 2: Konfigurasi IP LAN/WAN dan default route.",
+            "Sesi 3: Setup DHCP pool dan DNS forwarder.",
+            "Sesi 4: NAT masquerade, uji koneksi, dan ekspor konfigurasi."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Interface LAN vs WAN", isi: "WAN terhubung ke sumber internet/upstream, sedangkan LAN melayani segmen lokal klien sekolah." },
+            { judul: "2. DHCP Server", isi: "DHCP otomatis membagikan IP, subnet mask, gateway, dan DNS kepada klien agar admin tidak perlu setting satu per satu." },
+            { judul: "3. NAT Masquerade", isi: "NAT menerjemahkan alamat IP privat klien menjadi IP publik/upstream router saat keluar ke jaringan luar." }
+          ],
+          catatanTeknis: "Ganti password default perangkat jaringan sesegera mungkin sebelum dihubungkan ke jaringan bersama.",
+          tabelReferensi: {
+            judul: "Checklist Konfigurasi Dasar Router",
+            kolom: ["Item", "Fungsi", "Contoh Perintah MikroTik"],
+            baris: [
+              ["IP Address", "Menetapkan IP LAN/WAN", "/ip address print"],
+              ["DHCP Lease", "Cek klien penerima IP", "/ip dhcp-server lease print"],
+              ["NAT", "Berbagi akses WAN", "/ip firewall nat print"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Periksa status interface dan alamat IP router", perintah: "/interface print && /ip address print", indikator: "LAN dan WAN aktif dengan IP sesuai topologi" },
+          { langkah: "Verifikasi pembagian IP pada klien DHCP", perintah: "/ip dhcp-server lease print", indikator: "Status klien 'bound' dengan IP dari pool" },
+          { langkah: "Simpan cadangan konfigurasi dasar", perintah: "/export file=backup-xi", indikator: "File backup-xi.rsc terbentuk di Files" }
+        ],
+        kuis: [
+          { tanya: "Fungsi utama NAT masquerade pada router sekolah adalah...", opsi: ["Membagi kabel UTP", "Menerjemahkan IP privat LAN ke IP WAN", "Menghapus cache DNS", "Mengunci MAC address"], jawaban: 1, pembahasan: "Masquerade memungkinkan banyak host IP privat mengakses jaringan luar melalui satu IP WAN router." },
+          { tanya: "Layanan yang otomatis membagikan IP, gateway, dan DNS ke klien disebut...", opsi: ["SSH", "DHCP", "FTP", "SNMP"], jawaban: 1, pembahasan: "DHCP (Dynamic Host Configuration Protocol) mengelola alokasi IP dinamis." }
+        ],
+        rubrik: [
+          { kriteria: "Instalasi fisik & pelabelan kabel rapi", bobot: "20%" },
+          { kriteria: "IP, DHCP, dan NAT berfungsi normal", bobot: "50%" },
+          { kriteria: "Backup konfigurasi berhasil disimpan", bobot: "30%" }
+        ]
+      },
+      {
+        id: "tkj-perangkat-xii",
+        kode: "TKJ-04-XII",
+        kelas: "XII",
+        kategori: "Administrasi Infrastruktur Jaringan",
+        judul: "VLAN Trunking, Inter-VLAN Routing & Backup/Failover",
+        ringkasan: "Implementasi port access/trunk IEEE 802.1Q, routing antar-VLAN, routing statis/dinamis dasar, NTP logging, serta strategi backup dan rollback konfigurasi.",
+        alokasiJP: "16 JP (4 x Pertemuan)",
+        fase: "Fase F — Kelas XII",
+        prasyarat: "Konfigurasi dasar router/switch (Kelas XI) dan VLSM.",
+        elemen: {
+          nama: "Pemasangan dan Konfigurasi Perangkat Jaringan",
+          cp: "Peserta didik mampu mengonfigurasi VLAN trunking, inter-VLAN routing, serta manajemen backup/pemulihan perangkat jaringan.",
+          tp: [
+            "Mengonfigurasi port access dan trunk (802.1Q) antar switch/router.",
+            "Menerapkan inter-VLAN routing (router-on-a-stick) dan tabel routing.",
+            "Melakukan ekspor versi konfigurasi, sinkronisasi NTP, dan uji pemulihan."
+          ],
+          atp: [
+            "Sesi 1: Desain VLAN ID dan pemetaan port switch.",
+            "Sesi 2: Konfigurasi trunking 802.1Q dan sub-interface router.",
+            "Sesi 3: Routing statis/antar-segmen dan NTP/logging.",
+            "Sesi 4: Backup/rollback dan dokumentasi topologi akhir."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Access vs Trunk (802.1Q)", isi: "Port access hanya membawa satu VLAN menuju host akhir, sedangkan port trunk membawa banyak VLAN ber-tag antar perangkat jaringan." },
+            { judul: "2. Inter-VLAN Routing", isi: "Router atau switch Layer 3 diperlukan agar perangkat dari VLAN berbeda dapat saling berkomunikasi secara terkontrol." },
+            { judul: "3. Backup & Rollback", isi: "Lakukan ekspor teks konfigurasi sebelum setiap perubahan besar agar mudah kembali ke kondisi normal jika terjadi salah konfigurasi." }
+          ],
+          catatanTeknis: "Pastikan ID VLAN dan konfigurasi tagging di kedua ujung kabel trunk selalu identik.",
+          tabelReferensi: {
+            judul: "Checklist Verifikasi Lanjutan",
+            kolom: ["Komponen", "Indikator Normal", "Contoh Perintah"],
+            baris: [
+              ["Routing Table", "Rute aktif tanpa loop", "/ip route print"],
+              ["VLAN", "Tagging konsisten", "/interface vlan print"],
+              ["Arsip", "Ekspor konfigurasi siap", "/export show-sensitive file=lab-tkj12"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Cek daftar VLAN dan interface aktif pada router", perintah: "/interface vlan print && /ip address print", indikator: "Semua VLAN ID aktif dengan gateway masing-masing" },
+          { langkah: "Uji tabel routing dan keterjangkauan gateway", perintah: "/ip route print && /ping 192.168.50.1 count=4", indikator: "Gateway aktif, 0% packet loss" },
+          { langkah: "Ekspor konfigurasi penuh sebelum menutup sesi", perintah: "/export show-sensitive file=lab-tkj12", indikator: "File konfigurasi cadangan tersimpan aman" }
+        ],
+        kuis: [
+          { tanya: "Fungsi utama port trunk pada switch terkelola adalah...", opsi: ["Membatasi satu MAC address", "Meneruskan banyak VLAN dalam satu tautan", "Menggantikan NAT", "Menonaktifkan DHCP"], jawaban: 1, pembahasan: "Trunking menggunakan tagging 802.1Q untuk membawa trafik multi-VLAN melalui satu link." },
+          { tanya: "Langkah paling aman sebelum mengubah aturan routing besar adalah...", opsi: ["Menghapus log", "Membuat backup konfigurasi", "Mematikan port fisik", "Mengganti kabel daya"], jawaban: 1, pembahasan: "Backup memudahkan rollback cepat apabila perubahan memutus akses." }
+        ],
+        rubrik: [
+          { kriteria: "VLAN & trunking 802.1Q berfungsi benar", bobot: "35%" },
+          { kriteria: "Inter-VLAN routing & tabel rute valid", bobot: "35%" },
+          { kriteria: "Backup & dokumentasi perubahan lengkap", bobot: "30%" }
+        ]
+      },
+      {
+        id: "tkj-keamanan-xi",
+        kode: "TKJ-03-XI",
+        kelas: "XI",
+        kategori: "Keamanan Jaringan",
+        judul: "Dasar Keamanan Jaringan, Ancaman & Kontrol Akses",
+        ringkasan: "Prinsip CIA Triad, pengenalan ancaman umum (phishing, malware, brute-force), manajemen kata sandi kuat, dan konsep dasar firewall/ACL.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "Dasar pengalamatan IP dan penggunaan perangkat jaringan.",
+        elemen: {
+          nama: "Keamanan Jaringan",
+          cp: "Peserta didik mampu memahami prinsip keamanan informasi, mengidentifikasi ancaman dasar jaringan, dan menerapkan kontrol akses awal.",
+          tp: [
+            "Menjelaskan konsep Confidentiality, Integrity, dan Availability (CIA Triad).",
+            "Mengidentifikasi ancaman dasar seperti sniffing, phishing, dan brute-force.",
+            "Menerapkan kebijakan password kuat dan pengecekan port aktif dasar."
+          ],
+          atp: [
+            "Sesi 1: Pengantar CIA Triad dan etika keamanan siber.",
+            "Sesi 2: Klasifikasi ancaman dan risiko konfigurasi default.",
+            "Sesi 3: Audit dasar layanan aktif pada host lab."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. CIA Triad", isi: "Keamanan jaringan menjaga kerahasiaan data (Confidentiality), keutuhan data (Integrity), dan ketersediaan layanan (Availability)." },
+            { judul: "2. Risiko Kredensial Default", isi: "Kata sandi bawaan pabrik memudahkan serangan brute-force maupun akses tanpa izin di jaringan lokal." },
+            { judul: "3. Least Privilege", isi: "Berikan hak akses dan buka port layanan seperlunya sesuai kebutuhan tugas pengguna." }
+          ],
+          catatanTeknis: "Lakukan seluruh pengujian keamanan hanya di lingkungan laboratorium terisolasi dengan izin guru.",
+          tabelReferensi: {
+            judul: "Ancaman Dasar & Mitigasi Awal",
+            kolom: ["Ancaman", "Dampak", "Mitigasi Dasar"],
+            baris: [
+              ["Brute-Force", "Akun admin diambil alih", "Password kuat & batasi percobaan"],
+              ["Port Terbuka", "Permukaan serangan luas", "Tutup layanan tak terpakai"],
+              ["Phishing", "Pencurian kredensial", "Verifikasi sumber & edukasi pengguna"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Cek daftar port/soket TCP dan UDP yang terbuka di Linux", perintah: "ss -tulpn", indikator: "Teridentifikasi layanan mana saja yang sedang listening" },
+          { langkah: "Periksa status firewall host saat ini", perintah: "sudo ufw status", indikator: "Status firewall diketahui (active/inactive)" },
+          { langkah: "Catat pengguna yang sedang login di sistem", perintah: "who && last -n 5", indikator: "Riwayat login tampil rapi" }
+        ],
+        kuis: [
+          { tanya: "Huruf 'A' dalam CIA Triad mewakili...", opsi: ["Authentication", "Availability", "Authorization", "Auditing"], jawaban: 1, pembahasan: "CIA Triad terdiri dari Confidentiality, Integrity, dan Availability (ketersediaan layanan)." },
+          { tanya: "Prinsip memberikan akses minimum yang dibutuhkan saja disebut...", opsi: ["Default Allow", "Least Privilege", "Open Relay", "Port Mirroring"], jawaban: 1, pembahasan: "Least privilege menekan risiko penyalahgunaan atau kesalahan konfigurasi." }
+        ],
+        rubrik: [
+          { kriteria: "Pemahaman CIA Triad & etika uji lab tepat", bobot: "30%" },
+          { kriteria: "Identifikasi port/layanan aktif akurat", bobot: "40%" },
+          { kriteria: "Rekomendasi mitigasi dasar logis", bobot: "30%" }
+        ]
+      },
+      {
+        id: "tkj-keamanan-xii",
+        kode: "TKJ-03-XII",
+        kelas: "XII",
+        kategori: "Keamanan Jaringan",
+        judul: "Hardening Firewall Stateful, Segmentasi & Analisis Log",
+        ringkasan: "Penerapan defense in depth, aturan firewall stateful/ACL default deny, pengamanan akses admin, serta sinkronisasi NTP dan analisis log autentikasi.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XII",
+        prasyarat: "Dasar keamanan jaringan (Kelas XI) dan konfigurasi Linux/router.",
+        elemen: {
+          nama: "Keamanan Jaringan",
+          cp: "Peserta didik mampu merancang dan menerapkan kebijakan firewall stateful, segmentasi, dan audit log untuk memitigasi ancaman jaringan.",
+          tp: [
+            "Menerapkan kebijakan default deny dan urutan rule stateful firewall yang benar.",
+            "Mengamankan jalur administrasi (SSH allowlist IP, key auth) dan menyegmentasi trafik.",
+            "Menganalisis log autentikasi serta menguji ulang port terbuka dari sisi klien."
+          ],
+          atp: [
+            "Sesi 1: Pemetaan permukaan serangan dan defense in depth.",
+            "Sesi 2: Penyusunan rule firewall ingress/egress dan isolasi VLAN.",
+            "Sesi 3: Analisis log SSH/firewall dan verifikasi hardening ulang."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Defense in Depth", isi: "Gabungkan beberapa lapis pertahanan: segmentasi VLAN, firewall perimeter/host, autentikasi kuat, dan pembaruan keamanan." },
+            { judul: "2. Urutan Rule Firewall", isi: "Evaluasi berjalan dari atas ke bawah: izinkan akses admin/established yang sah terlebih dahulu, lalu tutup sisanya dengan default deny/drop." },
+            { judul: "3. Korelasi Log & NTP", isi: "Sinkronisasi waktu (NTP) penting agar stempel waktu log lintas perangkat selaras saat investigasi insiden." },
+            { judul: "4. Pengenalan IDS/IPS, VPN & Audit Nmap", isi: "IDS/IPS mendeteksi dan mencegah trafik mencurigakan, VPN mengenkripsi jalur komunikasi jarak jauh, dan Nmap (hanya di lab terisolasi) dipakai memetakan port terbuka untuk evaluasi hardening." }
+          ],
+          catatanTeknis: "Pastikan aturan allow IP admin/SSH berada di atas aturan drop-all agar tidak mengunci akses sendiri. Pemindaian Nmap hanya boleh dilakukan di jaringan lab berizin.",
+          tabelReferensi: {
+            judul: "Kontrol Keamanan Lanjutan Lab",
+            kolom: ["Lapisan", "Kontrol Mitigasi", "Bukti Verifikasi"],
+            baris: [
+              ["Firewall", "Default deny + allow spesifik", "ufw status verbose"],
+              ["Akses Admin", "Key auth, VPN & allowlist subnet", "journalctl -u ssh"],
+              ["Audit", "Scan ulang port terbuka (Nmap/nc)", "nmap -sV atau nc -zv dari klien"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Audit kebijakan firewall dan soket yang mendengarkan", perintah: "sudo ufw status verbose && ss -tulpn", indikator: "Hanya port layanan yang diizinkan yang terbuka" },
+          { langkah: "Tinjau log autentikasi SSH terbaru", perintah: "sudo journalctl -u ssh -n 30 --no-pager", indikator: "Anomali percobaan login dapat diidentifikasi" },
+          { langkah: "Uji akses port dari host klien sesuai kebijakan", perintah: "nc -zv -w 3 192.168.50.10 22 80 443", indikator: "Port terizinkan terbuka, port terblokir tertutup" }
+        ],
+        kuis: [
+          { tanya: "Kebijakan dasar firewall yang paling sesuai prinsip least privilege adalah...", opsi: ["Allow all incoming", "Default deny lalu izinkan spesifik", "Menonaktifkan firewall", "Membuka semua port UDP"], jawaban: 1, pembahasan: "Default deny meminimalkan eksposur layanan yang tidak perlu." },
+          { tanya: "Mengapa NTP penting dalam keamanan jaringan?", opsi: ["Mempercepat kabel", "Menyamakan stempel waktu log lintas perangkat", "Menggantikan TLS", "Menghapus subnet mask"], jawaban: 1, pembahasan: "Stempel waktu yang sinkron memudahkan korelasi kejadian saat analisis insiden." }
+        ],
+        rubrik: [
+          { kriteria: "Kepatuhan etika & isolasi lab", bobot: "20%" },
+          { kriteria: "Rule firewall & segmentasi sesuai kebijakan", bobot: "40%" },
+          { kriteria: "Analisis log & verifikasi ulang akurat", bobot: "40%" }
+        ]
+      },
+      {
+        id: "tkj-asj-xi",
+        kode: "TKJ-ASJ-05-XI",
+        kelas: "XI",
+        kategori: "Administrasi Sistem Jaringan",
+        judul: "Dasar Linux Server, CLI, User & Manajemen Paket",
+        ringkasan: "Pengenalan Ubuntu/Debian Server, navigasi sistem file Linux, manajemen hak akses user/grup (chmod/chown), serta instalasi paket layanan dasar.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "Pengoperasian komputer dasar dan pengenalan mesin virtual (VM).",
+        elemen: {
+          nama: "Administrasi Sistem Jaringan (ASJ)",
+          cp: "Peserta didik mampu mengoperasikan sistem operasi Linux Server melalui CLI, mengelola pengguna/hak akses, serta memasang paket perangkat lunak.",
+          tp: [
+            "Menggunakan perintah navigasi direktori, manipulasi file, dan pembacaan log dasar.",
+            "Mengelola user, grup, dan permission file (chmod/chown).",
+            "Memperbarui repositori dan mengelola layanan sistem menggunakan systemctl."
+          ],
+          atp: [
+            "Sesi 1: Struktur direktori Linux dan perintah dasar CLI.",
+            "Sesi 2: Manajemen user, grup, sudoers, dan permission.",
+            "Sesi 3: Manajemen paket APT dan kontrol layanan systemctl."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Struktur Direktori Linux", isi: "Konfigurasi disimpan di /etc, data layanan web di /var/www, dan catatan log sistem di /var/log." },
+            { judul: "2. Hak Akses (Permission)", isi: "Setiap file memiliki izin read (r=4), write (w=2), execute (x=1) untuk owner, group, dan others." },
+            { judul: "3. Kontrol Layanan (systemd)", isi: "Gunakan systemctl untuk menjalankan (start), menghentikan (stop), memuat ulang (restart), dan memeriksa status layanan." }
+          ],
+          catatanTeknis: "Hindari bekerja sehari-hari langsung sebagai root; gunakan akun biasa dengan hak sudo bila diperlukan.",
+          tabelReferensi: {
+            judul: "Perintah Dasar Linux Server",
+            kolom: ["Kebutuhan", "Perintah", "Keterangan"],
+            baris: [
+              ["Cek direktori", "pwd && ls -la", "Tampilkan lokasi & file tersembunyi"],
+              ["Update paket", "sudo apt update", "Sinkronisasi indeks repositori"],
+              ["Cek layanan", "sudo systemctl status ssh", "Melihat status daemon aktif"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: "Periksa versi OS, ruang disk, dan memori server", perintah: "lsb_release -a 2>/dev/null || cat /etc/os-release && df -h && free -h", indikator: "Informasi sistem tampil lengkap tanpa error" },
+          { langkah: "Buat folder kerja dan atur permission dasar", perintah: "mkdir -p ~/praktik-tkj && chmod 750 ~/praktik-tkj && ls -ld ~/praktik-tkj", indikator: "Permission direktori bernilai drwxr-x---" },
+          { langkah: "Perbarui indeks repositori APT", perintah: "sudo apt update", indikator: "Daftar paket terperbarui dengan rapi" }
+        ],
+        kuis: [
+          { tanya: "Direktori utama penyimpanan file konfigurasi sistem di Linux adalah...", opsi: ["/var", "/etc", "/home", "/tmp"], jawaban: 1, pembahasan: "File konfigurasi layanan Linux tersimpan di dalam /etc." },
+          { tanya: "Nilai oktal permission untuk rwxr-xr-x adalah...", opsi: ["644", "700", "755", "777"], jawaban: 2, pembahasan: "rwx=7, r-x=5, r-x=5 sehingga nilainya 755." }
+        ],
+        rubrik: [
+          { kriteria: "Navigasi CLI & inspeksi sistem benar", bobot: "35%" },
+          { kriteria: "Pengelolaan user & permission tepat", bobot: "35%" },
+          { kriteria: "Manajemen paket APT tanpa error", bobot: "30%" }
+        ]
+      },
+      {
+        id: "asj-linux-server-xii",
+        kode: "TKJ-ASJ-05-XII",
+        kelas: "XII",
+        kategori: "Administrasi Sistem Jaringan",
+        judul: "Konfigurasi SSH, Firewall UFW, dan Nginx di Linux",
+        ringkasan: "Penguasaan layanan remote server aman menggunakan SSH, pembatasan lalu lintas dengan UFW, serta deployment web server Nginx pada Ubuntu/Debian Server.",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XII",
+        prasyarat: "Dasar CLI Linux (Kelas XI), pengalamatan IPv4, dan akses terminal VM.",
+        elemen: {
+          nama: "Administrasi Sistem Jaringan (ASJ)",
+          cp: "Peserta didik mampu menginstalasi, mengonfigurasi, dan menguji layanan jaringan berbasis Linux server (remote access, firewall host-based, dan web server) sesuai standar keamanan dasar.",
+          tp: [
+            "Mengamankan akses remote SSH menggunakan pembatasan root login dan verifikasi sintaks.",
+            "Mengonfigurasi kebijakan firewall UFW (default deny incoming) dengan membuka port layanan yang diperlukan saja.",
+            "Menginstal dan memverifikasi web server Nginx dengan halaman virtual host sederhana."
+          ],
+          atp: [
+            "Sesi 1: Pembaruan repositori, verifikasi IP statis, dan konfigurasi layanan OpenSSH.",
+            "Sesi 2: Perencanaan aturan port layanan dan penerapan firewall UFW.",
+            "Sesi 3: Instalasi Nginx, kustomisasi halaman index, dan pengujian konektivitas dari klien."
+          ]
+        },
+        materi: {
+          konsep: [
+            { judul: "1. Secure Shell (SSH)", isi: "SSH mengenkripsi administrasi jarak jauh (TCP 22). Nonaktifkan login root langsung (PermitRootLogin no) agar server lebih tahan terhadap brute-force." },
+            { judul: "2. Firewall Host-Based (UFW)", isi: "Prinsip utama UFW adalah Default Deny Incoming: semua koneksi masuk ditolak kecuali port yang secara eksplisit diizinkan." },
+            { judul: "3. Web Server Nginx", isi: "Nginx bekerja event-driven dan efisien melayani HTTP/HTTPS. Situs disimpan di /etc/nginx/sites-available/ dan diaktifkan via symlink ke /etc/nginx/sites-enabled/." },
+            { judul: "4. Layanan Server Lanjutan (DNS, File & Database)", isi: "Cakupan ASJ Fase F mencakup DNS Server (Bind9, TCP/UDP 53), File Server (Samba/FTP), serta Database Server (MariaDB/MySQL) untuk mendukung aplikasi web lokal sekolah." },
+            { judul: "5. Virtualisasi & Monitoring Server", isi: "Gunakan platform virtualisasi/container (Proxmox/VirtualBox/Docker) untuk isolasi layanan serta alat monitoring (Cacti/Zabbix/SNMP) untuk memantau CPU, RAM, dan trafik jaringan." }
+          ],
+          catatanTeknis: "Selalu izinkan port SSH di UFW terlebih dahulu SEBELUM menjalankan 'sudo ufw enable' agar sesi remote tidak terputus.",
+          tabelReferensi: {
+            judul: "Tabel Port & File Konfigurasi Utama",
+            kolom: ["Layanan", "Protokol / Port Default", "File Konfigurasi Utama", "Perintah Cek Status"],
+            baris: [
+              ["OpenSSH Server", "TCP / 22", "/etc/ssh/sshd_config", "sudo systemctl status ssh"],
+              ["UFW Firewall", "Host-based (Netfilter)", "/etc/ufw/user.rules", "sudo ufw status numbered"],
+              ["Nginx Web Server", "TCP / 80 (HTTP), 443 (HTTPS)", "/etc/nginx/sites-available/", "sudo nginx -t"],
+              ["DNS (Bind9)", "TCP & UDP / 53", "/etc/bind/named.conf.local", "sudo systemctl status bind9"],
+              ["Samba / File Server", "TCP / 445", "/etc/samba/smb.conf", "sudo systemctl status smbd"],
+              ["MariaDB / MySQL", "TCP / 3306", "/etc/mysql/mariadb.conf.d/", "sudo systemctl status mariadb"]
+            ]
+          }
+        },
+        jobsheet: [
+          { langkah: 1, judul: "Update Paket & Instal OpenSSH, UFW, dan Nginx", deskripsi: "Pastikan server terhubung ke repositori lokal/internet lalu pasang ketiga paket inti.", perintah: "sudo apt update && sudo apt install -y openssh-server ufw nginx", verifikasi: "Indikator berhasil: Tidak ada pesan error saat instalasi selesai." },
+          { langkah: 2, judul: "Hardening Dasar Layanan SSH", deskripsi: "Matikan login langsung sebagai root dan terapkan ulang layanan SSH.", perintah: "sudo sed -i 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config\nsudo sshd -t && sudo systemctl restart ssh", verifikasi: "Indikator berhasil: 'sshd -t' tanpa error dan layanan active (running)." },
+          { langkah: 3, judul: "Aktifkan Kebijakan Firewall UFW", deskripsi: "Terapkan default deny incoming, lalu izinkan layanan OpenSSH dan Nginx HTTP.", perintah: "sudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw allow OpenSSH\nsudo ufw allow 'Nginx HTTP'\nsudo ufw --force enable\nsudo ufw status verbose", verifikasi: "Indikator berhasil: Status UFW 'active' dengan ALLOW pada OpenSSH dan Nginx HTTP." },
+          { langkah: 4, judul: "Uji Web Server Nginx", deskripsi: "Buat halaman uji singkat dan pastikan Nginx merespons kode status HTTP 200.", perintah: "echo \"<h1>Server Praktikum TKJ Siap</h1>\" | sudo tee /var/www/html/index.html\ncurl -I http://localhost", verifikasi: "Indikator berhasil: Output menampilkan 'HTTP/1.1 200 OK'." }
+        ],
+        kuis: [
+          { pertanyaan: "Mengapa 'sudo ufw allow OpenSSH' wajib dijalankan sebelum mengaktifkan UFW?", opsi: ["Agar Nginx membaca config SSH", "Agar koneksi remote SSH tidak terblokir", "Agar IP menjadi statis", "Menonaktifkan TCP"], jawaban: 1, pembahasan: "Tanpa aturan allow SSH, kebijakan default deny langsung memutus akses remote." },
+          { pertanyaan: "Perintah menguji sintaks konfigurasi Nginx sebelum restart adalah...", opsi: ["sudo nginx -t", "sudo sshd -t", "sudo ufw test", "sudo systemctl reload ufw"], jawaban: 0, pembahasan: "Flag '-t' menguji validitas konfigurasi Nginx." },
+          { pertanyaan: "Direktori virtual host aktif Nginx pada Ubuntu/Debian adalah...", opsi: ["/etc/ssh/sshd_config", "/var/log/nginx/", "/etc/nginx/sites-enabled/", "/home/nginx/public/"], jawaban: 2, pembahasan: "File dari sites-available diaktifkan melalui symlink ke sites-enabled." }
+        ],
+        rubrik: [
+          { kriteria: "Instalasi OpenSSH, UFW, dan Nginx berhasil", bobot: "20%" },
+          { kriteria: "Hardening SSH PermitRootLogin no aktif", bobot: "25%" },
+          { kriteria: "UFW aktif dengan kebijakan default deny + allow SSH/HTTP", bobot: "30%" },
+          { kriteria: "Web uji Nginx merespons HTTP 200 OK", bobot: "25%" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "edu77_smk_tkj_elearning_v4";
+    const TOPICS_STORAGE_KEY = "edu77_smk_tkj_topics_v4";
+    const ADMIN_PIN = "edu77tkj";
+    const EDITOR_DRAFT_KEY = "edu77_smk_tkj_editor_draft_v4";
+
+    function loadTopicsData() {
+      try {
+        const raw = localStorage.getItem(TOPICS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn("Gagal membaca data topik:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_TOPICS_DATA));
+    }
+
+    function saveTopicsData() {
+      try {
+        localStorage.setItem(TOPICS_STORAGE_KEY, JSON.stringify(TOPICS_DATA));
+      } catch (e) {
+        console.warn("Gagal menyimpan data topik:", e);
+      }
+    }
+
+    let TOPICS_DATA = loadTopicsData();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn("Gagal membaca localStorage:", e);
+      }
+      return {
+        activeTopicId: TOPICS_DATA[0]?.id,
+        activeTab: "elemen",
+        kelasFilter: "ALL",
+        progress: {}
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Gagal menyimpan localStorage:", e);
+      }
+    }
+
+    function getTopicProgress(topicId) {
+      if (!appState.progress[topicId]) {
+        appState.progress[topicId] = { quizAnswers: {}, rubrik: {} };
+      }
+      return appState.progress[topicId];
+    }
+
+    let appState = loadState();
+    if (!appState.kelasFilter) appState.kelasFilter = "ALL";
+    if (!appState.progress) appState.progress = {};
+    if (!TOPICS_DATA.some((t) => t.id === appState.activeTopicId)) {
+      appState.activeTopicId = TOPICS_DATA[0]?.id;
+    }
+
+    let searchQuery = "";
+    let isAdminMode = false;
+    let editingTopic = null;
+    let editingOriginalId = null;
+    let isNewTopic = false;
+    let lastFocusedInput = null;
+    let editorDraftTimer;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatRichText(str) {
+      let s = escapeHtml(str ?? "");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|\/[^\s)]*|#[\w-]+)\)/gi, function (_, text, url) {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+      });
+      s = s.replace(/\r?\n/g, "<br>");
+      return s;
+    }
+
+    function splitLines(str) {
+      return String(str || "")
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function splitCommaList(str) {
+      return String(str || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function parseTabelBaris(str) {
+      return String(str || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => line.split("|").map((cell) => cell.trim()));
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function copyTextToClipboard(text, btn) {
+      const markCopied = (buttonEl) => {
+        if (!buttonEl) return;
+        const original = buttonEl.textContent;
+        buttonEl.textContent = "Tersalin ✓";
+        buttonEl.classList.add("copied");
+        showToast("Perintah berhasil disalin!");
+        setTimeout(() => {
+          buttonEl.textContent = original;
+          buttonEl.classList.remove("copied");
+        }, 1600);
+      };
+
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          markCopied(btn);
+        } catch (err) {
+          showToast("Gagal menyalin.");
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => markCopied(btn)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function getActiveTopic() {
+      return TOPICS_DATA.find((t) => t.id === appState.activeTopicId) || TOPICS_DATA[0];
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById("topicList");
+      const q = searchQuery.trim().toLowerCase();
+      const kf = appState.kelasFilter || "ALL";
+
+      const filtered = TOPICS_DATA.filter((t) => {
+        if (kf !== "ALL" && t.kelas !== kf) return false;
+        if (!q) return true;
+        return (
+          (t.judul || "").toLowerCase().includes(q) ||
+          (t.kode || "").toLowerCase().includes(q) ||
+          (t.kategori || "").toLowerCase().includes(q) ||
+          (t.ringkasan || "").toLowerCase().includes(q) ||
+          (t.elemen?.nama || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div style="padding: 18px; text-align: center; font-size: 13px; color: #64748b;">
+            Elemen tidak ditemukan untuk kata kunci "<strong>${escapeHtml(searchQuery)}</strong>".
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((topic, idx) => {
+          const isActive = topic.id === appState.activeTopicId;
+          const displayTitle = topic.elemen?.nama || topic.judul;
+          return `
+            <button
+              type="button"
+              class="topic-item ${isActive ? "active" : ""}"
+              data-topic-id="${escapeHtml(topic.id)}"
+            >
+              <span class="topic-num">${idx + 1}</span>
+              <div class="topic-body">
+                <div class="topic-name">${escapeHtml(displayTitle)}</div>
+                <div class="topic-jp">${escapeHtml(topic.alokasiJP)} • Kelas ${escapeHtml(topic.kelas)}</div>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".topic-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.activeTopicId = btn.dataset.topicId;
+          saveState();
+          renderAll();
+          closeMobileSidebar();
+        });
+      });
+
+      document.querySelectorAll("#kelasFilter .kelas-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.kelas === kf);
+      });
+    }
+
+    function renderHeader() {
+      const topic = getActiveTopic();
+      const kelasBadgeCls = topic.kelas === "XII" ? "kelas-badge-xii" : "kelas-badge-xi";
+      const displayTitle = topic.elemen?.nama || topic.judul;
+
+      document.getElementById("topbarBreadcrumb").innerHTML =
+        `<strong>${escapeHtml(topic.kode)}</strong> / ${escapeHtml(displayTitle)}`;
+
+      document.getElementById("printTopicTitle").textContent =
+        `${topic.kode} — ${displayTitle} (Kelas ${topic.kelas})`;
+
+            document.getElementById("topicHeaderCard").innerHTML = `
+        <div class="badge-row">
+          <span class="kelas-badge ${kelasBadgeCls}" style="margin-bottom:0;">Kelas ${escapeHtml(topic.kelas)}</span>
+          <span class="pill pill-primary">${escapeHtml(topic.kode)}</span>
+          <span class="pill">⏱ ${escapeHtml(topic.alokasiJP)}</span>
+        </div>
+        <h1 class="topic-header-title">${escapeHtml(displayTitle)}</h1>
+        <p class="topic-header-desc"><strong>Prasyarat:</strong> ${formatRichText(topic.prasyarat)}</p>
+      `;
+
+      // Tombol "Buka Virtual Lab" — hanya jika topik punya modul lab terkait
+      const labMapping = {
+        "tkj-keamanan-xii":      0,
+        "tkj-perangkat-xi":      1,
+        "tkj-perencanaan-xii":   2,
+        "tkj-perencanaan-xi":    3,
+        "tkj-kabel-nirkabel-xi": 4,
+        "tkj-keamanan-xi":       5,
+        "tkj-asj-xi":            6,
+        "asj-linux-server-xii":  7
+      };
+      const labIdx = labMapping[topic.id];
+      if (labIdx !== undefined) {
+        const linkWrap = document.createElement("div");
+        linkWrap.style.marginTop = "14px";
+        linkWrap.innerHTML = `
+          <a href="Virtual Lab Versi 2.html?module=${labIdx}"
+             target="_blank"
+             style="display:inline-flex;align-items:center;gap:8px;
+                    padding:10px 18px;background:#0f766e;color:#fff;
+                    border-radius:10px;font-weight:700;font-size:14px;
+                    text-decoration:none;">
+            ▶ Buka Virtual Lab untuk Praktik
+          </a>
+        `;
+        document.getElementById("topicHeaderCard").appendChild(linkWrap);
+      }
+          }
+
+    function buildElemenHtml(topic) {
+      const el = topic.elemen || {};
+      return `
+        <div class="section-block">
+          <h2 class="section-title">Identitas &amp; Elemen Pembelajaran</h2>
+          <div class="grid-2">
+            <div class="info-box">
+              <h4>Nama Elemen</h4>
+              <p><strong>${formatRichText(el.nama || "-")}</strong></p>
+            </div>
+            <div class="info-box">
+              <h4>Alokasi Waktu &amp; Prasyarat</h4>
+              <p><strong>${escapeHtml(topic.alokasiJP || "-")}</strong> — ${formatRichText(topic.prasyarat || "-")}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="info-box">
+            <h4>Capaian Pembelajaran (CP)</h4>
+            <p>${formatRichText(el.cp || "-")}</p>
+          </div>
+        </div>
+
+        <div class="grid-2 section-block">
+          <div class="info-box">
+            <h4>Tujuan Pembelajaran (TP)</h4>
+            <ol class="clean-list">
+              ${(el.tp || []).map((item) => `<li>${formatRichText(item)}</li>`).join("")}
+            </ol>
+          </div>
+          <div class="info-box">
+            <h4>Alur Tujuan Pembelajaran (ATP)</h4>
+            <ul class="clean-list">
+              ${(el.atp || []).map((item) => `<li>${formatRichText(item)}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMateriHtml(topic) {
+      const m = topic.materi || {};
+      const tbl = m.tabelReferensi;
+      const kelasBadgeCls = topic.kelas === "XII" ? "kelas-badge-xii" : "kelas-badge-xi";
+      return `
+        <div class="section-block">
+          <span class="kelas-badge ${kelasBadgeCls}">Kelas ${escapeHtml(topic.kelas)}</span>
+          <h2 class="section-title" style="border-bottom:none; padding-bottom:0; margin-bottom:14px;">
+            ${escapeHtml(topic.judul)}
+          </h2>
+          <ul class="clean-list" style="gap: 10px;">
+            ${(m.konsep || []).map((k) => `<li><strong>${formatRichText(k.judul)}:</strong> ${formatRichText(k.isi)}</li>`).join("")}
+          </ul>
+          ${m.catatanTeknis ? `<div class="callout callout-warning"><strong>Catatan Teknis Penting:</strong> ${formatRichText(m.catatanTeknis)}</div>` : ""}
+        </div>
+
+        ${tbl ? `
+        <div class="section-block">
+          <h2 class="section-title">${formatRichText(tbl.judul || "")}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>${(tbl.kolom || []).map((col) => `<th>${formatRichText(col)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${(tbl.baris || []).map((row) => `<tr>${row.map((cell) => `<td>${formatRichText(cell)}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>` : ""}
+      `;
+    }
+
+    function buildJobsheetHtml(topic) {
+      const steps = Array.isArray(topic.jobsheet) ? topic.jobsheet : [];
+      if (steps.length === 0) {
+        return `<div class="section-block"><h2 class="section-title">Langkah Praktikum (Jobsheet)</h2><p style="color:var(--text-muted);font-size:14px;">Belum ada langkah praktikum.</p></div>`;
+      }
+      return `
+        <div class="section-block">
+          <h2 class="section-title">Langkah Praktikum (Jobsheet)</h2>
+          ${steps.map((step, idx) => {
+            const isNumericStep = typeof step.langkah === "number" || /^\d+$/.test(String(step.langkah ?? "").trim());
+            const badgeLabel = isNumericStep ? escapeHtml(step.langkah) : String(idx + 1);
+            const headingText = step.judul
+              ? step.judul
+              : !isNumericStep
+              ? String(step.langkah ?? "")
+              : `Langkah ${step.langkah}`;
+            const verifyText = step.verifikasi ?? step.indikator ?? "Verifikasi sesuai rencana praktikum.";
+            return `
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-num">${badgeLabel}</span>
+                  <h3 class="step-title">${formatRichText(headingText)}</h3>
+                </div>
+                ${step.deskripsi ? `<p class="step-desc">${formatRichText(step.deskripsi)}</p>` : ""}
+                <div class="code-container">
+                  <div class="code-header">
+                    <span>CLI / Log Praktikum — Langkah ${badgeLabel}</span>
+                    <button type="button" class="copy-btn no-print" data-copy-idx="${idx}">Copy</button>
+                  </div>
+                  <pre><code>${escapeHtml(step.perintah ?? "")}</code></pre>
+                </div>
+                <div class="step-verify">✓ ${formatRichText(verifyText)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function buildKuisHtml(topic, progressOverride) {
+      const kuisList = Array.isArray(topic.kuis) ? topic.kuis : [];
+      if (kuisList.length === 0) {
+        return `<div class="section-block"><h2 class="section-title">Kuis Formatif Interaktif</h2><p style="color:var(--text-muted);font-size:14px;">Belum ada kuis untuk topik ini.</p></div>`;
+      }
+      const p = progressOverride || getTopicProgress(topic.id);
+      const answers = p.quizAnswers || {};
+      const total = kuisList.length;
+      let benar = 0;
+      let terjawab = 0;
+
+      kuisList.forEach((q, idx) => {
+        if (answers[idx] !== undefined) {
+          terjawab++;
+          if (answers[idx] === q.jawaban) benar++;
+        }
+      });
+
+      const skor = total > 0 ? Math.round((benar / total) * 100) : 0;
+      const badgeColor =
+        skor >= 75
+          ? "background: var(--success-soft); color: var(--success);"
+          : terjawab > 0
+          ? "background: var(--warning-soft); color: var(--warning);"
+          : "background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);";
+
+      return `
+        <div class="section-block">
+          <h2 class="section-title">Kuis Formatif Interaktif</h2>
+          <div class="quiz-summary">
+            <div class="score-display">
+              Terjawab: ${terjawab}/${total} soal • Benar: ${benar}
+              <span class="score-badge" style="${badgeColor}">Skor: ${skor}</span>
+            </div>
+            <button type="button" class="btn btn-danger-outline no-print" id="resetQuizBtn">
+              ↺ Ulangi Kuis
+            </button>
+          </div>
+
+          ${kuisList.map((q, qIdx) => {
+            const questionText = q.pertanyaan ?? q.tanya ?? "";
+            const opsi = Array.isArray(q.opsi) ? q.opsi : [];
+            const userAns = answers[qIdx];
+            const isAnswered = userAns !== undefined;
+            const isCorrect = userAns === q.jawaban;
+            return `
+              <div class="quiz-card">
+                <div class="quiz-q">${qIdx + 1}. ${formatRichText(questionText)}</div>
+                <div class="quiz-options">
+                  ${opsi.map((opt, oIdx) => {
+                    let cls = "quiz-opt";
+                    if (isAnswered) {
+                      if (oIdx === userAns && isCorrect) cls += " selected-correct";
+                      else if (oIdx === userAns && !isCorrect) cls += " selected-wrong";
+                      else if (oIdx === q.jawaban && !isCorrect) cls += " reveal-correct";
+                    }
+                    const huruf = String.fromCharCode(65 + oIdx);
+                    return `
+                      <button type="button" class="${cls}" data-q="${qIdx}" data-o="${oIdx}" ${isAnswered ? "disabled" : ""}>
+                        <strong>${huruf}.</strong><span>${formatRichText(opt)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${isAnswered ? `<div class="quiz-feedback ${isCorrect ? "ok" : "err"}">
+                    <strong>${isCorrect ? "Benar!" : "Belum tepat."}</strong>
+                    ${formatRichText(q.pembahasan ?? "")}
+                  </div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function buildRubrikHtml(topic, progressOverride) {
+      const rubrikList = Array.isArray(topic.rubrik) ? topic.rubrik : [];
+      if (rubrikList.length === 0) {
+        return `<div class="section-block"><h2 class="section-title">Rubrik Penilaian Unjuk Kerja</h2><p style="color:var(--text-muted);font-size:14px;">Belum ada rubrik penilaian.</p></div>`;
+      }
+      const p = progressOverride || getTopicProgress(topic.id);
+      const rState = p.rubrik || {};
+      const total = rubrikList.length;
+      let kompetenCount = 0;
+      let belumCount = 0;
+
+      rubrikList.forEach((_, idx) => {
+        if (rState[idx] === "K") kompetenCount++;
+        if (rState[idx] === "BK") belumCount++;
+      });
+
+      const statusAkhir =
+        kompetenCount === total
+          ? `<span class="pill" style="background: var(--success-soft); color: var(--success); border-color: #86efac;">KOMPETEN</span>`
+          : belumCount > 0
+          ? `<span class="pill" style="background: var(--danger-soft); color: var(--danger); border-color: #fca5a5;">PERLU PERBAIKAN</span>`
+          : `<span class="pill">BELUM DINILAI LENGKAP</span>`;
+
+      return `
+        <div class="section-block">
+          <h2 class="section-title">Rubrik Penilaian Unjuk Kerja</h2>
+          <div class="rubrik-summary">
+            <div style="font-size: 14px; font-weight: 700;">
+              Kompeten: ${kompetenCount}/${total} • Belum Kompeten: ${belumCount} &nbsp; ${statusAkhir}
+            </div>
+            <button type="button" class="btn btn-danger-outline no-print" id="resetRubricBtn">
+              ↺ Reset Checklist
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 48px;">No</th>
+                  <th>Kriteria Unjuk Kerja</th>
+                  <th style="width: 90px;">Bobot</th>
+                  <th style="width: 240px;">Status Asesmen</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rubrikList.map((item, idx) => {
+                  const st = rState[idx];
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td>${formatRichText(item.kriteria)}</td>
+                      <td><strong>${escapeHtml(item.bobot)}</strong></td>
+                      <td>
+                        <div class="status-toggle no-print">
+                          <button type="button" class="status-btn ${st === "K" ? "active-k" : ""}" data-r-idx="${idx}" data-r-val="K">Kompeten</button>
+                          <button type="button" class="status-btn ${st === "BK" ? "active-bk" : ""}" data-r-idx="${idx}" data-r-val="BK">Belum</button>
+                        </div>
+                        <span style="display: none;" class="print-status">
+                          ${st === "K" ? "☑ Kompeten" : st === "BK" ? "☒ Belum Kompeten" : "☐ Kompeten / ☐ Belum"}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabContent() {
+      const topic = getActiveTopic();
+      const container = document.getElementById("tabContent");
+
+      if (appState.activeTab === "elemen") {
+        container.innerHTML = buildElemenHtml(topic);
+      } else if (appState.activeTab === "materi") {
+        container.innerHTML = buildMateriHtml(topic);
+      } else if (appState.activeTab === "jobsheet") {
+        container.innerHTML = buildJobsheetHtml(topic);
+        container.querySelectorAll(".copy-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.copyIdx);
+            const steps = Array.isArray(topic.jobsheet) ? topic.jobsheet : [];
+            copyTextToClipboard(steps[idx]?.perintah ?? "", btn);
+          });
+        });
+      } else if (appState.activeTab === "kuis") {
+        container.innerHTML = buildKuisHtml(topic);
+        container.querySelectorAll(".quiz-opt").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qIdx = Number(btn.dataset.q);
+            const oIdx = Number(btn.dataset.o);
+            const p = getTopicProgress(topic.id);
+            p.quizAnswers[qIdx] = oIdx;
+            saveState();
+            renderTabContent();
+          });
+        });
+        const resetBtn = document.getElementById("resetQuizBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            getTopicProgress(topic.id).quizAnswers = {};
+            saveState();
+            renderTabContent();
+            showToast("Kuis direset.");
+          });
+        }
+      } else if (appState.activeTab === "rubrik") {
+        container.innerHTML = buildRubrikHtml(topic);
+        container.querySelectorAll(".status-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.rIdx);
+            const val = btn.dataset.rVal;
+            getTopicProgress(topic.id).rubrik[idx] = val;
+            saveState();
+            renderTabContent();
+          });
+        });
+        const resetRubricBtn = document.getElementById("resetRubricBtn");
+        if (resetRubricBtn) {
+          resetRubricBtn.addEventListener("click", () => {
+            getTopicProgress(topic.id).rubrik = {};
+            saveState();
+            renderTabContent();
+            showToast("Checklist rubrik direset.");
+          });
+        }
+      }
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderHeader();
+      renderTabContent();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("sidebarOverlay").classList.add("open");
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarOverlay").classList.remove("open");
+    }
+
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar.classList.contains("open")) closeMobileSidebar();
+      else openMobileSidebar();
+    });
+
+    document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
+
+    document.getElementById("topicSearch").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderSidebar();
+    });
+
+    document.querySelectorAll("#kelasFilter .kelas-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        appState.kelasFilter = pill.dataset.kelas;
+        const firstMatch = TOPICS_DATA.find(
+          (t) => appState.kelasFilter === "ALL" || t.kelas === appState.kelasFilter
+        );
+        if (firstMatch && appState.kelasFilter !== "ALL") {
+          const current = getActiveTopic();
+          if (current.kelas !== appState.kelasFilter) {
+            appState.activeTopicId = firstMatch.id;
+          }
+        }
+        saveState();
+        renderAll();
+      });
+    });
+
+    // ===== ADMIN =====
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (isAdminMode) setAdminMode(false);
+      else openPinModal();
+    });
+
+    function setAdminMode(active) {
+      isAdminMode = active;
+      const toggleBtn = document.getElementById("adminToggleBtn");
+      const banner = document.getElementById("adminBanner");
+      toggleBtn.classList.toggle("active", active);
+      toggleBtn.classList.toggle("unlocked", active);
+      banner.classList.toggle("show", active);
+      showToast(active ? "Mode Admin (Editor) aktif" : "Mode Admin dinonaktifkan");
+    }
+
+    function openPinModal() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function verifyPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        closePinModal();
+        setAdminMode(true);
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        if (isAdminMode) setAdminMode(false);
+        else openPinModal();
+      }
+    });
+
+    let secretClickCount = 0;
+    let secretClickTimer;
+    document.getElementById("adminSecretTrigger").addEventListener("click", () => {
+      secretClickCount++;
+      clearTimeout(secretClickTimer);
+      secretClickTimer = setTimeout(() => { secretClickCount = 0; }, 1800);
+      if (secretClickCount >= 5) {
+        secretClickCount = 0;
+        if (isAdminMode) setAdminMode(false);
+        else openPinModal();
+      }
+    });
+
+    document.getElementById("cancelPinBtn").addEventListener("click", closePinModal);
+    document.getElementById("submitPinBtn").addEventListener("click", verifyPin);
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPin();
+    });
+
+    document.getElementById("exitAdminBtn").addEventListener("click", () => setAdminMode(false));
+
+    // ===== NORMALISASI DATA UNTUK EDITOR =====
+    function normalizeEditingTopic(t) {
+      t.elemen = t.elemen || {};
+      t.elemen.nama = t.elemen.nama || "";
+      t.elemen.cp = t.elemen.cp || "";
+      t.elemen.tp = Array.isArray(t.elemen.tp) ? t.elemen.tp.map(String) : [];
+      t.elemen.atp = Array.isArray(t.elemen.atp) ? t.elemen.atp.map(String) : [];
+
+      t.materi = t.materi || {};
+      t.materi.konsep = Array.isArray(t.materi.konsep)
+        ? t.materi.konsep.map((k) => ({ judul: k?.judul || "", isi: k?.isi || "" }))
+        : [];
+      t.materi.catatanTeknis = t.materi.catatanTeknis || "";
+      const tbl = t.materi.tabelReferensi || {};
+      t.materi.tabelReferensi = {
+        judul: tbl.judul || "",
+        kolom: Array.isArray(tbl.kolom) ? tbl.kolom.map(String) : [],
+        baris: Array.isArray(tbl.baris)
+          ? tbl.baris.map((row) => (Array.isArray(row) ? row.map(String) : []))
+          : []
+      };
+
+      t.jobsheet = Array.isArray(t.jobsheet)
+        ? t.jobsheet.map((step, idx) => {
+            const judul = step.judul != null
+              ? step.judul
+              : (typeof step.langkah === "string" ? step.langkah : "");
+            return {
+              langkah: idx + 1,
+              judul: judul || "",
+              deskripsi: step.deskripsi || "",
+              perintah: step.perintah || "",
+              verifikasi: step.verifikasi != null ? step.verifikasi : (step.indikator || "")
+            };
+          })
+        : [];
+
+      t.kuis = Array.isArray(t.kuis)
+        ? t.kuis.map((q) => ({
+            pertanyaan: q.pertanyaan != null ? q.pertanyaan : (q.tanya || ""),
+            opsi: Array.isArray(q.opsi) ? q.opsi.slice(0, 4).map(String) : [],
+            jawaban: typeof q.jawaban === "number" ? q.jawaban : 0,
+            pembahasan: q.pembahasan || ""
+          }))
+        : [];
+
+      t.rubrik = Array.isArray(t.rubrik)
+        ? t.rubrik.map((r) => ({ kriteria: r.kriteria || "", bobot: r.bobot || "" }))
+        : [];
+
+      return t;
+    }
+
+    function createNewTopicTemplate() {
+      const base = {
+        id: "topik-baru-" + Date.now(),
+        kode: "TKJ-NEW",
+        kelas: "XI",
+        kategori: "Umum",
+        judul: "Topik Baru",
+        ringkasan: "",
+        alokasiJP: "12 JP (3 x Pertemuan)",
+        fase: "Fase F — Kelas XI",
+        prasyarat: "-",
+        elemen: { nama: "Elemen Baru", cp: "", tp: [], atp: [] },
+        materi: {
+          konsep: [],
+          catatanTeknis: "",
+          tabelReferensi: { judul: "", kolom: [], baris: [] }
+        },
+        jobsheet: [],
+        kuis: [],
+        rubrik: []
+      };
+      while (TOPICS_DATA.some((t) => t.id === base.id)) base.id += "-x";
+      return base;
+    }
+
+    function renderEditorForm() {
+      lastFocusedInput = null;
+      const t = editingTopic;
+
+      document.getElementById("f-id").value = t.id || "";
+      document.getElementById("f-kode").value = t.kode || "";
+      document.getElementById("f-kelas").value = t.kelas === "XII" ? "XII" : "XI";
+      document.getElementById("f-kategori").value = t.kategori || "";
+      document.getElementById("f-judul").value = t.judul || "";
+      document.getElementById("f-alokasiJP").value = t.alokasiJP || "";
+      document.getElementById("f-fase").value = t.fase || "";
+      document.getElementById("f-prasyarat").value = t.prasyarat || "";
+      document.getElementById("f-ringkasan").value = t.ringkasan || "";
+
+      document.getElementById("f-elemen-nama").value = t.elemen.nama || "";
+      document.getElementById("f-cp").value = t.elemen.cp || "";
+      document.getElementById("f-tp").value = (t.elemen.tp || []).join("\n");
+      document.getElementById("f-atp").value = (t.elemen.atp || []).join("\n");
+
+      const tbl = t.materi.tabelReferensi || { judul: "", kolom: [], baris: [] };
+      document.getElementById("f-tabel-judul").value = tbl.judul || "";
+      document.getElementById("f-tabel-kolom").value = (tbl.kolom || []).join(", ");
+      document.getElementById("f-tabel-baris").value = (tbl.baris || [])
+        .map((row) => row.join(" | "))
+        .join("\n");
+
+      const konsepList = document.getElementById("f-konsep-list");
+      konsepList.innerHTML = (t.materi.konsep || []).map((k, idx) => `
+        <div class="editor-item" data-konsep-idx="${idx}">
+          <div class="editor-item-head">
+            <span>Poin Materi ${idx + 1}</span>
+            <button type="button" class="btn-mini" data-remove-konsep="${idx}">Hapus</button>
+          </div>
+          <div class="form-field">
+            <label>Judul Poin</label>
+            <input class="form-input konsep-judul" value="${escapeHtml(k.judul || "")}" />
+          </div>
+          <div class="form-field">
+            <label>Isi Materi (boleh berisi tautan)</label>
+            <textarea class="form-textarea konsep-isi">${escapeHtml(k.isi || "")}</textarea>
+          </div>
+        </div>
+      `).join("") || `<p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Belum ada poin materi.</p>`;
+
+      const jobsheetList = document.getElementById("f-jobsheet-list");
+      jobsheetList.innerHTML = (t.jobsheet || []).map((step, idx) => {
+        const judul = step.judul ?? (typeof step.langkah === "number" ? "" : (step.langkah || ""));
+        const verif = step.verifikasi ?? step.indikator ?? "";
+        return `
+          <div class="editor-item" data-jobsheet-idx="${idx}">
+            <div class="editor-item-head">
+              <span>Langkah ${idx + 1}</span>
+              <button type="button" class="btn-mini" data-remove-jobsheet="${idx}">Hapus</button>
+            </div>
+            <div class="form-field">
+              <label>Judul / Instruksi Singkat</label>
+              <input class="form-input js-judul" value="${escapeHtml(judul)}" />
+            </div>
+            <div class="form-field">
+              <label>Deskripsi (boleh berisi tautan)</label>
+              <textarea class="form-textarea js-deskripsi">${escapeHtml(step.deskripsi || "")}</textarea>
+            </div>
+            <div class="form-field">
+              <label>Perintah CLI / Kode (teks biasa)</label>
+              <textarea class="form-textarea js-perintah" style="font-family:var(--font-mono);">${escapeHtml(step.perintah || "")}</textarea>
+            </div>
+            <div class="form-field">
+              <label>Verifikasi / Indikator Berhasil</label>
+              <textarea class="form-textarea js-verifikasi">${escapeHtml(verif)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Belum ada langkah praktikum.</p>`;
+
+      const kuisList = document.getElementById("f-kuis-list");
+      kuisList.innerHTML = (t.kuis || []).map((q, idx) => {
+        const opsi = [0, 1, 2, 3].map((i) => (q.opsi && q.opsi[i]) ? q.opsi[i] : "");
+        const ans = typeof q.jawaban === "number" ? q.jawaban : 0;
+        return `
+          <div class="editor-item" data-kuis-idx="${idx}">
+            <div class="editor-item-head">
+              <span>Soal Kuis ${idx + 1}</span>
+              <button type="button" class="btn-mini" data-remove-kuis="${idx}">Hapus</button>
+            </div>
+            <div class="form-field">
+              <label>Pertanyaan (boleh berisi tautan)</label>
+              <textarea class="form-textarea kuis-pertanyaan">${escapeHtml(q.pertanyaan ?? q.tanya ?? "")}</textarea>
+            </div>
+            <div class="form-grid-2">
+              ${[0, 1, 2, 3].map((i) => `
+                <div class="form-field">
+                  <label>Opsi ${String.fromCharCode(65 + i)}</label>
+                  <input class="form-input kuis-opsi" data-opt="${i}" value="${escapeHtml(opsi[i])}" />
+                </div>
+              `).join("")}
+            </div>
+            <div class="form-field" style="max-width:220px;">
+              <label>Jawaban Benar</label>
+              <select class="form-select kuis-jawaban">
+                ${[0, 1, 2, 3].map((i) => `<option value="${i}" ${ans === i ? "selected" : ""}>${String.fromCharCode(65 + i)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Pembahasan (boleh berisi tautan)</label>
+              <textarea class="form-textarea kuis-pembahasan">${escapeHtml(q.pembahasan || "")}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Belum ada soal kuis.</p>`;
+
+      const rubrikList = document.getElementById("f-rubrik-list");
+      rubrikList.innerHTML = (t.rubrik || []).map((item, idx) => `
+        <div class="editor-item" data-rubrik-idx="${idx}">
+          <div class="editor-item-head">
+            <span>Kriteria ${idx + 1}</span>
+            <button type="button" class="btn-mini" data-remove-rubrik="${idx}">Hapus</button>
+          </div>
+          <div class="form-field">
+            <label>Kriteria Unjuk Kerja (boleh berisi tautan)</label>
+            <textarea class="form-textarea rub-kriteria">${escapeHtml(item.kriteria || "")}</textarea>
+          </div>
+          <div class="form-field" style="max-width:160px;">
+            <label>Bobot</label>
+            <input class="form-input rub-bobot" value="${escapeHtml(item.bobot || "")}" />
+          </div>
+        </div>
+      `).join("") || `<p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Belum ada kriteria rubrik.</p>`;
+    }
+
+    function syncFormToEditingTopic() {
+      const t = editingTopic;
+      const val = (id) => (document.getElementById(id)?.value ?? "").trim();
+
+      t.id = val("f-id");
+      t.kode = val("f-kode");
+      t.kelas = document.getElementById("f-kelas")?.value || "XI";
+      t.kategori = val("f-kategori");
+      t.judul = val("f-judul");
+      t.alokasiJP = val("f-alokasiJP");
+      t.fase = val("f-fase");
+      t.prasyarat = val("f-prasyarat");
+      t.ringkasan = document.getElementById("f-ringkasan")?.value || "";
+
+      t.elemen = t.elemen || {};
+      t.elemen.nama = val("f-elemen-nama");
+      t.elemen.cp = document.getElementById("f-cp")?.value || "";
+      t.elemen.tp = splitLines(document.getElementById("f-tp")?.value || "");
+      t.elemen.atp = splitLines(document.getElementById("f-atp")?.value || "");
+
+      const konsep = [];
+      document.querySelectorAll("#f-konsep-list .editor-item").forEach((el) => {
+        const judul = el.querySelector(".konsep-judul")?.value.trim() || "";
+        const isi = el.querySelector(".konsep-isi")?.value || "";
+        if (judul || isi.trim()) konsep.push({ judul, isi });
+      });
+      t.materi = t.materi || {};
+      t.materi.konsep = konsep;
+      t.materi.catatanTeknis = document.getElementById("f-catatan")?.value || "";
+
+      const tabelJudul = val("f-tabel-judul");
+      const kolom = splitCommaList(document.getElementById("f-tabel-kolom")?.value || "");
+      const baris = parseTabelBaris(document.getElementById("f-tabel-baris")?.value || "");
+      if (tabelJudul || kolom.length || baris.length) {
+        t.materi.tabelReferensi = { judul: tabelJudul, kolom, baris };
+      } else {
+        delete t.materi.tabelReferensi;
+      }
+
+      const jobsheet = [];
+      document.querySelectorAll("#f-jobsheet-list .editor-item").forEach((el, idx) => {
+        const judul = el.querySelector(".js-judul")?.value.trim() || "";
+        const deskripsi = el.querySelector(".js-deskripsi")?.value.trim() || "";
+        const perintah = el.querySelector(".js-perintah")?.value || "";
+        const verifikasi = el.querySelector(".js-verifikasi")?.value.trim() || "";
+        if (judul || deskripsi || perintah.trim() || verifikasi) {
+          jobsheet.push({ langkah: idx + 1, judul, deskripsi, perintah, verifikasi });
+        }
+      });
+      t.jobsheet = jobsheet;
+
+      const kuis = [];
+      document.querySelectorAll("#f-kuis-list .editor-item").forEach((el) => {
+        const pertanyaan = el.querySelector(".kuis-pertanyaan")?.value.trim() || "";
+        const optEls = Array.from(el.querySelectorAll(".kuis-opsi"));
+        const rawOpts = optEls.map((inp) => inp.value);
+        const ansRaw = Number(el.querySelector(".kuis-jawaban")?.value ?? 0);
+        const pembahasan = el.querySelector(".kuis-pembahasan")?.value.trim() || "";
+
+        const opsi = [];
+        let newAns = 0;
+        let invalid = false;
+
+        rawOpts.forEach((o, i) => {
+          const trimmed = o.trim();
+          if (trimmed !== "") {
+            if (i === ansRaw) newAns = opsi.length;
+            opsi.push(trimmed);
+          } else if (i === ansRaw) {
+            invalid = true;
+          }
+        });
+
+        if (pertanyaan || opsi.length) {
+          const item = { pertanyaan, opsi, jawaban: invalid ? 0 : newAns, pembahasan };
+          if (invalid) item.__invalidAnswer = true;
+          kuis.push(item);
+        }
+      });
+      t.kuis = kuis;
+
+      const rubrik = [];
+      document.querySelectorAll("#f-rubrik-list .editor-item").forEach((el) => {
+        const kriteria = el.querySelector(".rub-kriteria")?.value.trim() || "";
+        const bobot = el.querySelector(".rub-bobot")?.value.trim() || "";
+        if (kriteria || bobot) rubrik.push({ kriteria, bobot });
+      });
+      t.rubrik = rubrik;
+
+      return t;
+    }
+
+    function validateEditingTopic(t) {
+      if (!t.id || !t.id.trim()) return "ID topik wajib diisi.";
+      if (!t.judul || !t.judul.trim()) return "Judul topik wajib diisi.";
+      if (!t.elemen || !t.elemen.nama || !t.elemen.nama.trim()) return "Nama elemen wajib diisi.";
+
+      const kuis = Array.isArray(t.kuis) ? t.kuis : [];
+      for (let i = 0; i < kuis.length; i++) {
+        const q = kuis[i];
+        if (q.__invalidAnswer) return `Soal kuis #${i + 1}: pilih jawaban benar yang opsinya tidak kosong.`;
+        if (!Array.isArray(q.opsi) || q.opsi.length < 2) return `Soal kuis #${i + 1}: minimal 2 opsi jawaban.`;
+        if (typeof q.jawaban !== "number" || q.jawaban < 0 || q.jawaban >= q.opsi.length) {
+          return `Soal kuis #${i + 1}: jawaban benar tidak valid.`;
+        }
+      }
+      return null;
+    }
+
+    function showEditorError(msg) {
+      const el = document.getElementById("editorError");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function clearEditorError() {
+      const el = document.getElementById("editorError");
+      el.textContent = "";
+      el.style.display = "none";
+    }
+
+    // ===== AUTO-SAVE DRAFT EDITOR =====
+    function saveEditorDraftNow() {
+      if (!editingTopic) return;
+      try {
+        syncFormToEditingTopic();
+        localStorage.setItem(EDITOR_DRAFT_KEY, JSON.stringify({
+          originalId: editingOriginalId,
+          isNew: isNewTopic,
+          topic: editingTopic,
+          ts: Date.now()
+        }));
+      } catch (e) {
+        console.warn("Gagal autosave draft:", e);
+      }
+    }
+
+    function clearEditorDraft() {
+      try { localStorage.removeItem(EDITOR_DRAFT_KEY); } catch (e) {}
+    }
+
+    function maybeRestoreDraft() {
+      try {
+        const raw = localStorage.getItem(EDITOR_DRAFT_KEY);
+        if (!raw) return false;
+        const draft = JSON.parse(raw);
+        if (!draft || !draft.topic) return false;
+        if (Date.now() - draft.ts > 24 * 60 * 60 * 1000) {
+          clearEditorDraft();
+          return false;
+        }
+        const sameOriginal = draft.originalId === editingOriginalId;
+        if (!sameOriginal && !(draft.isNew && isNewTopic)) return false;
+        if (!confirm("Ada perubahan yang belum disimpan. Pulihkan draft terakhir?")) {
+          clearEditorDraft();
+          return false;
+        }
+        editingTopic = normalizeEditingTopic(draft.topic);
+        renderEditorForm();
+        showToast("Draft dipulihkan.");
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.getElementById("editorForm").addEventListener("input", () => {
+      clearTimeout(editorDraftTimer);
+      editorDraftTimer = setTimeout(saveEditorDraftNow, 500);
+    });
+
+    // ===== DOWNLOAD & BACKUP =====
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildFullHtml() {
+      const clone = document.documentElement.cloneNode(true);
+
+      clone.querySelectorAll(".modal-backdrop.open, .sidebar.open, .sidebar-overlay.open, .preview-pane.show, #adminBanner.show, .toast.show")
+        .forEach((el) => el.classList.remove("open", "show"));
+
+      ["#topicList", "#topicHeaderCard", "#tabContent", "#editorPreviewContent",
+       "#f-konsep-list", "#f-jobsheet-list", "#f-kuis-list", "#f-rubrik-list"]
+        .forEach((sel) => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = "";
+        });
+
+      const editorErrorClone = clone.querySelector("#editorError");
+      if (editorErrorClone) {
+        editorErrorClone.style.display = "none";
+        editorErrorClone.textContent = "";
+      }
+
+      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const start = html.indexOf("const DEFAULT_TOPICS_DATA =");
+      const end = html.indexOf("const STORAGE_KEY =", start);
+      if (start === -1 || end === -1) {
+        throw new Error("Penanda data default tidak ditemukan.");
+      }
+
+      const buildId = Date.now().toString(36);
+      const jsonData = JSON.stringify(TOPICS_DATA, null, 2);
+      let out = html.slice(0, start) +
+        "const DEFAULT_TOPICS_DATA = " + jsonData + ";\n\n    " +
+        html.slice(end);
+
+      out = out.replace(
+        /const TOPICS_STORAGE_KEY = "[^"]+";/,
+        `const TOPICS_STORAGE_KEY = "edu77_smk_tkj_topics_v4_b_${buildId}";`
+      );
+
+      return out;
+    }
+
+    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+      try {
+        const html = buildFullHtml();
+        downloadBlob("e-learning-smk-tkj-edu77.html", html, "text/html;charset=utf-8");
+        showToast("File HTML lengkap berhasil diunduh.");
+      } catch (err) {
+        showToast("Gagal membuat HTML lengkap: " + err.message);
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      downloadBlob(
+        "edu77-topik-backup.json",
+        JSON.stringify(TOPICS_DATA, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("Backup JSON berhasil diunduh.");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error("File JSON harus berisi array topik.");
+          }
+          if (!confirm("Import JSON akan mengganti semua topik saat ini. Lanjutkan?")) return;
+          TOPICS_DATA = parsed;
+          appState.activeTopicId = TOPICS_DATA[0]?.id;
+          saveTopicsData();
+          saveState();
+          renderAll();
+          showToast("Data topik berhasil diimpor.");
+        } catch (err) {
+          showToast("Gagal impor JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ===== MODAL EDITOR =====
+    function openEditorModal(newMode = false) {
+      clearEditorError();
+
+      if (newMode) {
+        editingTopic = createNewTopicTemplate();
+        editingOriginalId = null;
+        isNewTopic = true;
+        document.getElementById("editorModalTitle").textContent = "Tambah Topik Baru";
+      } else {
+        editingTopic = deepClone(getActiveTopic());
+        editingOriginalId = editingTopic.id;
+        isNewTopic = false;
+        document.getElementById("editorModalTitle").textContent = "Edit Konten Topik";
+      }
+
+      normalizeEditingTopic(editingTopic);
+      renderEditorForm();
+      maybeRestoreDraft();
+
+      document.getElementById("deleteTopicBtn").style.display = isNewTopic ? "none" : "inline-flex";
+      document.getElementById("editorPreviewPane").classList.remove("show");
+      document.getElementById("editorPreviewContent").innerHTML = "";
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function closeEditorModal() {
+      clearTimeout(editorDraftTimer);
+      document.getElementById("editorModal").classList.remove("open");
+      document.getElementById("editorPreviewPane").classList.remove("show");
+      document.getElementById("editorPreviewContent").innerHTML = "";
+      editingTopic = null;
+      editingOriginalId = null;
+      isNewTopic = false;
+      lastFocusedInput = null;
+    }
+
+    function buildPreviewHtml(topic) {
+      const emptyProgress = { quizAnswers: {}, rubrik: {} };
+      return `
+        <div class="preview-block">
+          <div class="preview-block-title">📋 Elemen / CP-TP-ATP</div>
+          ${buildElemenHtml(topic)}
+        </div>
+        <div class="preview-block">
+          <div class="preview-block-title">📚 Materi</div>
+          ${buildMateriHtml(topic)}
+        </div>
+        <div class="preview-block">
+          <div class="preview-block-title">🛠 Jobsheet</div>
+          ${buildJobsheetHtml(topic)}
+        </div>
+        <div class="preview-block">
+          <div class="preview-block-title">❓ Kuis Formatif</div>
+          ${buildKuisHtml(topic, emptyProgress)}
+        </div>
+        <div class="preview-block">
+          <div class="preview-block-title">📊 Rubrik Penilaian</div>
+          ${buildRubrikHtml(topic, emptyProgress)}
+        </div>
+      `;
+    }
+
+    function showEditorPreview() {
+      clearEditorError();
+      syncFormToEditingTopic();
+      const err = validateEditingTopic(editingTopic);
+      if (err) {
+        showEditorError(err);
+        return;
+      }
+      const pane = document.getElementById("editorPreviewPane");
+      document.getElementById("editorPreviewContent").innerHTML = buildPreviewHtml(editingTopic);
+      pane.classList.add("show");
+      pane.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function insertAtCursor(el, text) {
+      const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+      const end = typeof el.selectionEnd === "number" ? el.selectionEnd : el.value.length;
+      const before = el.value.slice(0, start);
+      const after = el.value.slice(end);
+      el.value = before + text + after;
+      const pos = start + text.length;
+      el.focus();
+      if (el.setSelectionRange) el.setSelectionRange(pos, pos);
+    }
+
+    document.getElementById("editorForm").addEventListener("focusin", (e) => {
+      if (e.target && e.target.matches && e.target.matches("textarea, input")) {
+        lastFocusedInput = e.target;
+      }
+    });
+
+    document.getElementById("insertLinkBtn").addEventListener("click", () => {
+      const el = lastFocusedInput;
+      if (!el || !document.body.contains(el) || !el.matches("textarea, input")) {
+        showToast("Klik dulu kolom teks yang ingin diberi tautan.");
+        return;
+      }
+
+      let label = prompt("Teks tautan (opsional):", "tautan");
+      if (label === null) return;
+
+      let url = prompt("URL tautan (contoh: https://contoh.com):", "https://");
+      if (url === null) return;
+
+      url = url.trim();
+      if (!url) {
+        showToast("URL tidak boleh kosong.");
+        return;
+      }
+
+      if (!/^(https?:\/\/|mailto:|\/|#)/i.test(url)) {
+        url = "https://" + url;
+      }
+
+      label = label.trim() || url;
+      const snippet = `[${label}](${url})`;
+      insertAtCursor(el, snippet);
+      saveEditorDraftNow();
+      showToast("Tautan disisipkan.");
+    });
+
+    document.getElementById("editorForm").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const hasRemove =
+        btn.dataset.removeKonsep !== undefined ||
+        btn.dataset.removeJobsheet !== undefined ||
+        btn.dataset.removeKuis !== undefined ||
+        btn.dataset.removeRubrik !== undefined;
+
+      if (!hasRemove) return;
+
+      syncFormToEditingTopic();
+
+      if (btn.dataset.removeKonsep !== undefined) {
+        editingTopic.materi.konsep.splice(Number(btn.dataset.removeKonsep), 1);
+      }
+      if (btn.dataset.removeJobsheet !== undefined) {
+        editingTopic.jobsheet.splice(Number(btn.dataset.removeJobsheet), 1);
+      }
+      if (btn.dataset.removeKuis !== undefined) {
+        editingTopic.kuis.splice(Number(btn.dataset.removeKuis), 1);
+      }
+      if (btn.dataset.removeRubrik !== undefined) {
+        editingTopic.rubrik.splice(Number(btn.dataset.removeRubrik), 1);
+      }
+
+      renderEditorForm();
+      saveEditorDraftNow();
+    });
+
+    document.getElementById("addKonsepBtn").addEventListener("click", () => {
+      syncFormToEditingTopic();
+      editingTopic.materi.konsep.push({ judul: "", isi: "" });
+      renderEditorForm();
+      saveEditorDraftNow();
+    });
+
+    document.getElementById("addJobsheetBtn").addEventListener("click", () => {
+      syncFormToEditingTopic();
+      editingTopic.jobsheet.push({
+        langkah: editingTopic.jobsheet.length + 1,
+        judul: "",
+        deskripsi: "",
+        perintah: "",
+        verifikasi: ""
+      });
+      renderEditorForm();
+      saveEditorDraftNow();
+    });
+
+    document.getElementById("addKuisBtn").addEventListener("click", () => {
+      syncFormToEditingTopic();
+      editingTopic.kuis.push({
+        pertanyaan: "",
+        opsi: ["", "", "", ""],
+        jawaban: 0,
+        pembahasan: ""
+      });
+      renderEditorForm();
+      saveEditorDraftNow();
+    });
+
+    document.getElementById("addRubrikBtn").addEventListener("click", () => {
+      syncFormToEditingTopic();
+      editingTopic.rubrik.push({ kriteria: "", bobot: "" });
+      renderEditorForm();
+      saveEditorDraftNow();
+    });
+
+    document.getElementById("openEditorBtn").addEventListener("click", () => openEditorModal(false));
+    document.getElementById("addTopicBtn").addEventListener("click", () => openEditorModal(true));
+    document.getElementById("closeEditorTopBtn").addEventListener("click", closeEditorModal);
+    document.getElementById("cancelEditorBtn").addEventListener("click", closeEditorModal);
+    document.getElementById("previewEditorBtn").addEventListener("click", showEditorPreview);
+    document.getElementById("closePreviewBtn").addEventListener("click", () => {
+      document.getElementById("editorPreviewPane").classList.remove("show");
+    });
+
+    document.getElementById("deleteTopicBtn").addEventListener("click", () => {
+      if (!editingOriginalId) return;
+      if (TOPICS_DATA.length <= 1) {
+        showToast("Minimal harus ada satu topik.");
+        return;
+      }
+      if (!confirm("Hapus topik ini?")) return;
+      const idx = TOPICS_DATA.findIndex((t) => t.id === editingOriginalId);
+      if (idx !== -1) TOPICS_DATA.splice(idx, 1);
+      if (appState.activeTopicId === editingOriginalId) {
+        appState.activeTopicId = TOPICS_DATA[0]?.id;
+      }
+      saveTopicsData();
+      saveState();
+      clearEditorDraft();
+      renderAll();
+      closeEditorModal();
+      showToast("Topik dihapus.");
+    });
+
+    // ===== HTML STANDALONE UNTUK COPY HTML =====
+    function generateStandaloneTopicHtml(topic) {
+      const el = topic.elemen || {};
+      const m = topic.materi || {};
+      const tbl = m.tabelReferensi;
+
+      const safeTitle = escapeHtml(topic.judul || "");
+      const safeKode = escapeHtml(topic.kode || "");
+      const safeKelas = escapeHtml(topic.kelas || "");
+      const safeJP = escapeHtml(topic.alokasiJP || "");
+      const safePrasyarat = formatRichText(topic.prasyarat || "");
+      const safeRingkasan = formatRichText(topic.ringkasan || "");
+      const safeElemenNama = formatRichText(el.nama || "-");
+      const safeCP = formatRichText(el.cp || "-");
+
+      const tpList = (el.tp || []).map((i) => `<li>${formatRichText(i)}</li>`).join("");
+      const atpList = (el.atp || []).map((i) => `<li>${formatRichText(i)}</li>`).join("");
+      const konsepList = (m.konsep || []).map((k) => `<li><strong>${formatRichText(k.judul)}:</strong> ${formatRichText(k.isi)}</li>`).join("");
+
+      const jobsheetHtml = (topic.jobsheet || []).map((step, idx) => {
+        const heading = step.judul || (typeof step.langkah === "number" ? `Langkah ${step.langkah}` : (step.langkah || `Langkah ${idx + 1}`));
+        const verify = step.verifikasi ?? step.indikator ?? "";
+        return `
+          <div class="step">
+            <h4>${formatRichText(String(heading))}</h4>
+            ${step.deskripsi ? `<p class="desc">${formatRichText(step.deskripsi)}</p>` : ""}
+            <pre><code>${escapeHtml(step.perintah ?? "")}</code></pre>
+            ${verify ? `<p class="verify">✓ ${formatRichText(verify)}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const kuisHtml = (topic.kuis || []).map((q, idx) => {
+        const question = q.pertanyaan ?? q.tanya ?? "";
+        const opsi = Array.isArray(q.opsi) ? q.opsi : [];
+        const optionsHtml = opsi.map((opt) => `<li>${formatRichText(opt)}</li>`).join("");
+        const ansIdx = typeof q.jawaban === "number" ? q.jawaban : 0;
+        const ansLetter = String.fromCharCode(65 + ansIdx);
+        const ansText = opsi[ansIdx] ?? "";
+        return `
+          <div class="quiz">
+            <p><strong>${idx + 1}. ${formatRichText(question)}</strong></p>
+            <ol type="A">${optionsHtml}</ol>
+            <p class="answer">Jawaban: ${ansLetter}. ${formatRichText(ansText)}</p>
+            ${q.pembahasan ? `<p class="explain"><em>Pembahasan:</em> ${formatRichText(q.pembahasan)}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const rubrikHtml = (topic.rubrik || []).map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${formatRichText(r.kriteria)}</td>
+          <td>${escapeHtml(r.bobot)}</td>
+          <td>☐ Kompeten &nbsp; ☐ Belum</td>
+        </tr>
+      `).join("");
+
+      const tblHtml = tbl ? `
+        <h3>${formatRichText(tbl.judul || "")}</h3>
+        <table>
+          <thead><tr>${(tbl.kolom || []).map((c) => `<th>${formatRichText(c)}</th>`).join("")}</tr></thead>
+          <tbody>${(tbl.baris || []).map((row) => `<tr>${row.map((c) => `<td>${formatRichText(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table>
+      ` : "";
+
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${safeKode} — ${safeTitle}</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 0 auto; padding: 32px 22px; color: #0f172a; line-height: 1.6; background: #fff; }
+  a { color: #2563eb; }
+  h1 { font-size: 24px; margin: 8px 0 4px; font-weight: 800; }
+  h2 { font-size: 18px; margin-top: 30px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+  h3 { font-size: 15px; margin-top: 18px; margin-bottom: 8px; }
+  h4 { font-size: 14px; margin: 0 0 6px; }
+  .meta { color: #475569; font-size: 13px; margin-bottom: 14px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #ccfbf1; color: #115e59; margin-right: 6px; }
+  .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .box h4 { color: #0f766e; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .box p, .box li { font-size: 14px; }
+  pre { background: #0f172a; color: #f8fafc; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-size: 12px; text-transform: uppercase; color: #475569; }
+  .step { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .step .desc { color: #475569; font-size: 13px; margin-bottom: 8px; }
+  .verify { color: #15803d; background: #dcfce7; padding: 6px 10px; border-radius: 6px; font-size: 13px; display: inline-block; margin-top: 6px; }
+  .quiz { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .answer { color: #15803d; font-weight: 600; font-size: 13px; margin-top: 6px; }
+  .explain { color: #475569; font-size: 13px; margin-top: 4px; }
+  .callout { border-left: 4px solid #b45309; background: #fef3c7; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 13px; margin-top: 10px; }
+  ul, ol { padding-left: 22px; }
+  @media print { body { padding: 0; } .no-print { display: none; } a { color: #000; } }
+</style>
+</head>
+<body>
+  <div class="meta">SMK Teknik Komputer dan Jaringan — ${safeKode}</div>
+  <h1>${safeTitle}</h1>
+  <div class="meta">
+    <span class="badge">Kelas ${safeKelas}</span>
+    <span class="badge">${safeJP}</span>
+  </div>
+  ${safeRingkasan ? `<p>${safeRingkasan}</p>` : ""}
+
+  <h2>1. Elemen / CP-TP-ATP</h2>
+  <div class="box"><h4>Nama Elemen</h4><p><strong>${safeElemenNama}</strong></p></div>
+  <div class="box"><h4>Prasyarat</h4><p>${safePrasyarat}</p></div>
+  <div class="box"><h4>Capaian Pembelajaran (CP)</h4><p>${safeCP}</p></div>
+  <div class="box"><h4>Tujuan Pembelajaran (TP)</h4><ol>${tpList}</ol></div>
+  <div class="box"><h4>Alur Tujuan Pembelajaran (ATP)</h4><ul>${atpList}</ul></div>
+
+  <h2>2. Materi</h2>
+  <ul>${konsepList}</ul>
+  ${m.catatanTeknis ? `<div class="callout"><strong>Catatan Teknis Penting:</strong> ${formatRichText(m.catatanTeknis)}</div>` : ""}
+  ${tblHtml}
+
+  <h2>3. Jobsheet</h2>
+  ${jobsheetHtml || '<p style="color:#64748b;font-size:14px;">Belum ada langkah praktikum.</p>'}
+
+  <h2>4. Kuis Formatif</h2>
+  ${kuisHtml || '<p style="color:#64748b;font-size:14px;">Belum ada kuis.</p>'}
+
+  <h2>5. Rubrik Penilaian</h2>
+  <table>
+    <thead><tr><th>No</th><th>Kriteria Unjuk Kerja</th><th>Bobot</th><th>Status</th></tr></thead>
+    <tbody>${rubrikHtml || '<tr><td colspan="4" style="color:#64748b;">Belum ada rubrik.</td></tr>'}</tbody>
+  </table>
+</body>
+</html>`;
+    }
+
+    function copyTopicHtml(topic, btn) {
+      if (!topic) {
+        showToast("Tidak ada topik aktif untuk diekspor.");
+        return;
+      }
+      const html = generateStandaloneTopicHtml(topic);
+      copyTextToClipboard(html, btn);
+      showToast("HTML topik berhasil disalin — siap publikasi!");
+    }
+
+    document.getElementById("copyHtmlBannerBtn").addEventListener("click", (e) => {
+      copyTopicHtml(getActiveTopic(), e.currentTarget);
+    });
+
+    document.getElementById("copyEditorHtmlBtn").addEventListener("click", (e) => {
+      clearEditorError();
+      syncFormToEditingTopic();
+      const err = validateEditingTopic(editingTopic);
+      if (err) {
+        showEditorError(err);
+        return;
+      }
+      copyTopicHtml(editingTopic, e.currentTarget);
+    });
+
+    document.getElementById("saveEditorBtn").addEventListener("click", () => {
+      clearEditorError();
+      syncFormToEditingTopic();
+      const err = validateEditingTopic(editingTopic);
+      if (err) {
+        showEditorError(err);
+        return;
+      }
+
+      const updated = deepClone(editingTopic);
+      updated.kuis = (updated.kuis || []).map((q) => {
+        const clean = { ...q };
+        delete clean.__invalidAnswer;
+        return clean;
+      });
+
+      const originalIdx = editingOriginalId
+        ? TOPICS_DATA.findIndex((t) => t.id === editingOriginalId)
+        : -1;
+      const sameIdIdx = TOPICS_DATA.findIndex((t) => t.id === updated.id);
+      if (sameIdIdx !== -1 && sameIdIdx !== originalIdx) {
+        showEditorError(`ID "${updated.id}" sudah dipakai topik lain. Gunakan ID unik.`);
+        return;
+      }
+
+      if (originalIdx !== -1) TOPICS_DATA[originalIdx] = updated;
+      else TOPICS_DATA.push(updated);
+
+      appState.activeTopicId = updated.id;
+      saveTopicsData();
+      saveState();
+      clearEditorDraft();
+      renderAll();
+      closeEditorModal();
+      showToast("Perubahan topik berhasil disimpan!");
+    });
+
+    document.getElementById("resetTopicsBtn").addEventListener("click", () => {
+      localStorage.removeItem(TOPICS_STORAGE_KEY);
+      clearEditorDraft();
+      TOPICS_DATA = JSON.parse(JSON.stringify(DEFAULT_TOPICS_DATA));
+      appState.activeTopicId = TOPICS_DATA[0].id;
+      saveState();
+      renderAll();
+      showToast("Semua konten dikembalikan ke default.");
+    });
+
+    document.querySelectorAll("#tabBar .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.activeTab = btn.dataset.tab;
+        saveState();
+        renderHeader();
+        renderTabContent();
+      });
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
