@@ -606,6 +606,70 @@
     .kelas-badge-xi { background: #e0f2fe; color: #0369a1; }
     .kelas-badge-xii { background: #fef3c7; color: #b45309; }
 
+    /* ===== Virtual Lab & Wargame Actions ===== */
+    .btn-virtual-lab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-virtual-lab:hover { background: var(--primary-hover); color: #ffffff; }
+
+    .btn-wargame {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-wargame:hover { background: #1e293b; border-color: #38bdf8; color: #7dd3fc; }
+
+    .wargame-guide-btn {
+      width: 26px; height: 26px; margin-left: 6px;
+      border-radius: 999px; border: 1px solid #475569;
+      background: #1e293b; color: #e2e8f0;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .wargame-tooltip {
+      position: absolute; left: 0; top: calc(100% + 8px);
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 6px;
+      padding: 6px 10px; font-size: 11.5px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s; z-index: 60;
+    }
+    .wargame-group:hover .wargame-tooltip,
+    .wargame-group:focus-within .wargame-tooltip {
+      opacity: 1; transform: translateY(0);
+    }
+    .wargame-guide-card {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      width: 310px; background: #ffffff; color: #1e293b;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      padding: 12px; z-index: 70; font-size: 12px;
+    }
+    .wg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .wg-steps { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
+    .wg-note { margin-top: 8px; padding: 7px 9px; background: #f8fafc; border-radius: 6px; color: #475569; font-size: 11px; }
+    .wg-links { display: flex; gap: 8px; margin-top: 10px; }
+    .wg-links a {
+      flex: 1; text-align: center; padding: 6px 8px; border-radius: 6px;
+      background: #eff6ff; color: #1b6fe3; font-weight: 600; text-decoration: none;
+    }
+
     /* ===== Tab Bar ===== */
     .tab-bar {
       display: flex;
@@ -978,7 +1042,8 @@
       a { color: #000 !important; text-decoration: underline !important; }
 
       .sidebar, .sidebar-overlay, .topbar, .tab-bar, .app-footer,
-      .edu77-branding, .copy-btn, .btn, .toast, .no-print {
+      .edu77-branding, .copy-btn, .btn, .toast, .no-print,
+      .virtual-lab-link, .lab-actions-wrap, .wargame-group, .wargame-tooltip, .wargame-guide-card {
         display: none !important;
       }
 
@@ -1019,73 +1084,6 @@
       }
 
       .print-status { display: inline !important; }
-    }
-.btn-virtual-lab {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      background: var(--primary);
-      color: #ffffff;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      text-decoration: none;
-    }
-    .btn-virtual-lab:hover { background: var(--primary-hover); color: #ffffff; }
-
-    .btn-wargame {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #38bdf8;
-      border: 1px solid #334155;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .btn-wargame:hover { background: #1e293b; border-color: #38bdf8; color: #7dd3fc; }
-
-    .wargame-guide-btn {
-      width: 26px; height: 26px; margin-left: 6px;
-      border-radius: 999px; border: 1px solid #475569;
-      background: #1e293b; color: #e2e8f0;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .wargame-tooltip {
-      position: absolute; left: 0; top: calc(100% + 8px);
-      background: #0f172a; color: #f8fafc;
-      border: 1px solid #334155; border-radius: 6px;
-      padding: 6px 10px; font-size: 11.5px; white-space: nowrap;
-      opacity: 0; pointer-events: none; transform: translateY(-4px);
-      transition: opacity 0.15s, transform 0.15s; z-index: 60;
-    }
-    .wargame-group:hover .wargame-tooltip,
-    .btn-wargame:focus-visible + .wargame-guide-btn + .wargame-tooltip {
-      opacity: 1; transform: translateY(0);
-    }
-    .wargame-guide-card {
-      position: absolute; right: 0; top: calc(100% + 8px);
-      width: 310px; background: #ffffff; color: #1e293b;
-      border: 1px solid #cbd5e1; border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
-      padding: 12px; z-index: 70; font-size: 12px;
-    }
-    .wg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .wg-steps { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
-    .wg-note { margin-top: 8px; padding: 7px 9px; background: #f8fafc; border-radius: 6px; color: #475569; font-size: 11px; }
-    .wg-links { display: flex; gap: 8px; margin-top: 10px; }
-    .wg-links a {
-      flex: 1; text-align: center; padding: 6px 8px; border-radius: 6px;
-      background: #eff6ff; color: #1b6fe3; font-weight: 600; text-decoration: none;
-    }
-    @media print {
-      .virtual-lab-link, .lab-actions-wrap, .wargame-group, .wargame-tooltip, .wargame-guide-card {
-        display: none !important;
-      }
     }
   </style>
 </head>
@@ -2019,7 +2017,8 @@
     function formatRichText(str) {
       let s = escapeHtml(str ?? "");
       s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|\/[^\s)]*|#[\w-]+)\)/gi, function (_, text, url) {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+        const safeUrl = escapeHtml(url);
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${text}</a>`;
       });
       s = s.replace(/\r?\n/g, "<br>");
       return s;
@@ -2060,13 +2059,13 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function copyTextToClipboard(text, btn) {
+    function copyTextToClipboard(text, btn, customMsg) {
       const markCopied = (buttonEl) => {
         if (!buttonEl) return;
         const original = buttonEl.textContent;
         buttonEl.textContent = "Tersalin ✓";
         buttonEl.classList.add("copied");
-        showToast("Perintah berhasil disalin!");
+        showToast(customMsg || "Perintah berhasil disalin!");
         setTimeout(() => {
           buttonEl.textContent = original;
           buttonEl.classList.remove("copied");
@@ -2171,7 +2170,7 @@
       document.getElementById("printTopicTitle").textContent =
         `${topic.kode} — ${displayTitle} (Kelas ${topic.kelas})`;
 
-            document.getElementById("topicHeaderCard").innerHTML = `
+      document.getElementById("topicHeaderCard").innerHTML = `
         <div class="badge-row">
           <span class="kelas-badge ${kelasBadgeCls}" style="margin-bottom:0;">Kelas ${escapeHtml(topic.kelas)}</span>
           <span class="pill pill-primary">${escapeHtml(topic.kode)}</span>
@@ -2183,12 +2182,12 @@
 
       // Tombol "Buka Virtual Lab" — hanya jika topik punya modul lab terkait
       const labMapping = {
-        "tkj-keamanan-xii":      0,
-        "tkj-perangkat-xi":      1,
-        "tkj-perencanaan-xii":   2,
         "tkj-perencanaan-xi":    3,
+        "tkj-perencanaan-xii":   2,
         "tkj-kabel-nirkabel-xi": 4,
+        "tkj-perangkat-xi":      1,
         "tkj-keamanan-xi":       5,
+        "tkj-keamanan-xii":      0,
         "tkj-asj-xi":            6,
         "asj-linux-server-xii":  7
       };
@@ -2201,47 +2200,47 @@
         linkWrap.className = "virtual-lab-link no-print";
         linkWrap.style.marginTop = "14px";
         linkWrap.innerHTML = `
-  <div class="lab-actions-wrap" style="position:relative;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <a href="https://lab.astuhariani.my.id/" target="_blank" rel="noopener noreferrer" class="btn-virtual-lab">
-      ▶ Buka Virtual Lab untuk Praktik
-    </a>
+          <div class="lab-actions-wrap" style="position:relative;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <a href="https://lab.astuhariani.my.id/" target="_blank" rel="noopener noreferrer" class="btn-virtual-lab">
+              ▶ Buka Virtual Lab untuk Praktik
+            </a>
 
-    <div class="wargame-group" style="position:relative;display:inline-flex;align-items:center;">
-      <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer" class="btn-wargame" aria-describedby="wargameTooltip">
-        🕹️ Wargame (OverTheWire)
-      </a>
-      <button type="button" class="wargame-guide-btn" onclick="toggleWargameGuide()" aria-expanded="false" aria-controls="wargameGuideCard" title="Panduan alur Bandit → Natas">
-        ?
-      </button>
+            <div class="wargame-group" style="position:relative;display:inline-flex;align-items:center;">
+              <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer" class="btn-wargame" aria-describedby="wargameTooltip">
+                🕹️ Wargame (OverTheWire)
+              </a>
+              <button type="button" class="wargame-guide-btn" onclick="toggleWargameGuide()" aria-expanded="false" aria-controls="wargameGuideCard" title="Panduan alur Bandit → Natas">
+                ?
+              </button>
 
-      <div id="wargameTooltip" class="wargame-tooltip" role="tooltip">
-        Alur belajar: <strong>Bandit</strong> (CLI &amp; Linux) → <strong>Natas</strong> (Web Security)
-      </div>
+              <div id="wargameTooltip" class="wargame-tooltip" role="tooltip">
+                Alur belajar: <strong>Bandit</strong> (CLI &amp; Linux) → <strong>Natas</strong> (Web Security)
+              </div>
 
-      <div id="wargameGuideCard" class="wargame-guide-card" hidden>
-        <div class="wg-head">
-          <strong>Alur Wargame SMK TKJ</strong>
-          <button type="button" onclick="toggleWargameGuide()" aria-label="Tutup panduan">✕</button>
-        </div>
-        <ol class="wg-steps">
-          <li><strong>Bandit</strong> — Latihan navigasi shell, permission, grep, dan SSH setelah modul Linux di <code>lab.astuhariani.my.id</code>.</li>
-          <li><strong>Natas</strong> — Eksplorasi dasar keamanan web (HTTP, source code, cookie, injection) untuk pengayaan.</li>
-          <li><strong>Krypton / Leviathan</strong> — Opsional untuk siswa cepat: kriptografi dan reverse engineering.</li>
-        </ol>
-        <div class="wg-note">
-          Catatan lab: tiap shell game memakai port SSH berbeda; pastikan koneksi keluar aktif &amp; catat write-up sendiri.
-        </div>
-        <div class="wg-links">
-          <a href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noopener noreferrer">Mulai Bandit</a>
-          <a href="https://overthewire.org/wargames/natas/" target="_blank" rel="noopener noreferrer">Mulai Natas</a>
-        </div>
-      </div>
-    </div>
-  </div>
-`;
-        document.getElementById("topicHeaderCard").appendChild(linkWrap);
+              <div id="wargameGuideCard" class="wargame-guide-card" hidden>
+                <div class="wg-head">
+                  <strong>Alur Wargame SMK TKJ</strong>
+                  <button type="button" onclick="toggleWargameGuide()" aria-label="Tutup panduan">✕</button>
+                </div>
+                <ol class="wg-steps">
+                  <li><strong>Bandit</strong> — Latihan navigasi shell, permission, grep, dan SSH setelah modul Linux di <code>lab.astuhariani.my.id</code>.</li>
+                  <li><strong>Natas</strong> — Eksplorasi dasar keamanan web (HTTP, source code, cookie, injection) untuk pengayaan.</li>
+                  <li><strong>Krypton / Leviathan</strong> — Opsional untuk siswa cepat: kriptografi dan reverse engineering.</li>
+                </ol>
+                <div class="wg-note">
+                  Catatan lab: tiap shell game memakai port SSH berbeda; pastikan koneksi keluar aktif &amp; catat write-up sendiri.
+                </div>
+                <div class="wg-links">
+                  <a href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noopener noreferrer">Mulai Bandit</a>
+                  <a href="https://overthewire.org/wargames/natas/" target="_blank" rel="noopener noreferrer">Mulai Natas</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        headerCard.appendChild(linkWrap);
       }
-          }
+    }
 
     function buildElemenHtml(topic) {
       const el = topic.elemen || {};
@@ -3141,6 +3140,17 @@
           if (!Array.isArray(parsed) || parsed.length === 0) {
             throw new Error("File JSON harus berisi array topik.");
           }
+          const seenIds = new Set();
+          for (let i = 0; i < parsed.length; i++) {
+            const item = parsed[i];
+            if (!item || typeof item !== "object" || !item.id || !item.judul) {
+              throw new Error(`Topik ke-${i + 1} tidak memiliki id atau judul valid.`);
+            }
+            if (seenIds.has(item.id)) {
+              throw new Error(`ID topik duplikat ditemukan: "${item.id}".`);
+            }
+            seenIds.add(item.id);
+          }
           if (!confirm("Import JSON akan mengganti semua topik saat ini. Lanjutkan?")) return;
           TOPICS_DATA = parsed;
           appState.activeTopicId = TOPICS_DATA[0]?.id;
@@ -3520,8 +3530,7 @@
         return;
       }
       const html = generateStandaloneTopicHtml(topic);
-      copyTextToClipboard(html, btn);
-      showToast("HTML topik berhasil disalin — siap publikasi!");
+      copyTextToClipboard(html, btn, "HTML topik berhasil disalin — siap publikasi!");
     }
 
     document.getElementById("copyHtmlBannerBtn").addEventListener("click", (e) => {
@@ -3599,15 +3608,29 @@
       window.print();
     });
 
+    // ===== WARGAME GUIDE TOGGLE & OUTSIDE CLICK =====
+    window.toggleWargameGuide = function () {
+      const card = document.getElementById("wargameGuideCard");
+      const btn = document.querySelector(".wargame-guide-btn");
+      if (!card || !btn) return;
+      const nextHidden = !card.hidden;
+      card.hidden = nextHidden;
+      btn.setAttribute("aria-expanded", String(!nextHidden));
+    };
+
+    document.addEventListener("click", (e) => {
+      const group = e.target.closest(".wargame-group");
+      if (!group) {
+        const card = document.getElementById("wargameGuideCard");
+        const btn = document.querySelector(".wargame-guide-btn");
+        if (card && !card.hidden) {
+          card.hidden = true;
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+      }
+    });
+
     renderAll();
-  window.toggleWargameGuide = function () {
-  const card = document.getElementById("wargameGuideCard");
-  const btn = document.querySelector(".wargame-guide-btn");
-  if (!card || !btn) return;
-  const nextHidden = !card.hidden;
-  card.hidden = nextHidden;
-  btn.setAttribute("aria-expanded", String(!nextHidden));
-};
-</script>
+  </script>
 </body>
 </html>
